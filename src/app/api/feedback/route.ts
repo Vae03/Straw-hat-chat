@@ -9,7 +9,8 @@ const CATEGORIES = ["🐞 Fehler", "💡 Idee", "📖 Falsche Info / Spoiler", "
 const schema = z.object({
   category: z.enum(CATEGORIES),
   message: z.string().trim().min(10).max(2000),
-  contact: z.string().trim().max(100).optional(),
+  /** Optional: E-Mail für eine Antwort */
+  contact: z.union([z.email().max(100), z.literal("")]).optional(),
   context: z.string().trim().max(200).optional(),
   // Honeypot: echte Nutzer sehen das Feld nicht und lassen es leer.
   website: z.string().max(0).optional(),
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   if (body instanceof Response) return body;
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return badRequest("Bitte wähle eine Kategorie und schreib mindestens 10 Zeichen (max. 2000).");
+    return badRequest("Bitte schreib mindestens 10 Zeichen (max. 2000) und prüf deine E-Mail-Adresse.");
   }
   const { category, message, contact, context } = parsed.data;
 

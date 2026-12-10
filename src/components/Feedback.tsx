@@ -284,14 +284,19 @@ export default function Feedback({ context }: { context: string }) {
               </label>
 
               <label className="block">
-                <span className="text-sky-200/80">Kontakt für Rückfragen (optional)</span>
+                <span className="text-sky-200/80">📧 Deine E-Mail für eine Antwort (optional)</span>
                 <input
+                  type="email"
+                  autoComplete="email"
                   maxLength={100}
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
-                  placeholder="Nicht nötig – Antworten siehst du auch unter „Meine Tickets“"
+                  placeholder="name@beispiel.de"
                   className="mt-1 w-full rounded-lg bg-slate-800 p-2 ring-1 ring-sky-800 outline-none focus:ring-2 focus:ring-amber-400"
                 />
+                <span className="mt-1 block text-xs text-amber-300/90">
+                  Ohne E-Mail-Adresse bekommst du logischerweise keine Antwort.
+                </span>
               </label>
 
               {/* Honeypot – für Menschen unsichtbar */}

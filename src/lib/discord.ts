@@ -38,7 +38,7 @@ export function ticketMessage(t: Ticket) {
   const fields = [
     { name: "Kategorie", value: t.category, inline: true },
     { name: "Status", value: STATUS[t.status].label, inline: true },
-    { name: "Kontakt", value: t.contact || "—", inline: true },
+    { name: "📧 E-Mail", value: t.contact || "— (keine Antwort möglich)", inline: true },
     { name: "Kontext", value: t.context || "—", inline: false },
   ];
   t.replies.forEach((r, i) =>

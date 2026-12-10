@@ -74,7 +74,7 @@ export async function POST(req: Request) {
               {
                 type: 4,
                 custom_id: "text",
-                label: "Deine Antwort (sieht der Nutzer auf der Seite)",
+                label: "Deine Antwort",
                 style: 2,
                 min_length: 2,
                 max_length: 1000,

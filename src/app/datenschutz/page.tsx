@@ -122,7 +122,7 @@ export default function Datenschutz() {
       <p>
         Wenn du über die Feedback-Funktion ein Ticket sendest, werden deine Nachricht, die gewählte
         Kategorie, die aktuelle Seite bzw. der Tab sowie – nur falls du sie freiwillig angibst – deine
-        Kontaktangabe gespeichert und per Discord (Discord Inc., USA) als Direktnachricht an den
+        E-Mail-Adresse gespeichert und per Discord (Discord Inc., USA) als Direktnachricht an den
         Betreiber weitergeleitet. Gespeichert wird das Ticket in einer Datenbank von Upstash, Inc. (USA,
         Serverstandort Frankfurt), damit der Betreiber antworten und den Status ändern kann. Die
         IP-Adresse wird nicht gespeichert oder weitergegeben.
