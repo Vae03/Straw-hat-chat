@@ -1,7 +1,7 @@
 import { rejectBots } from "@/lib/bot";
 import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
-import { badRequest, readJson, summarySchema } from "@/lib/validate";
+import { badRequest, LANG_NAMES, readJson, summarySchema } from "@/lib/validate";
 import { clippedVisits, islandById } from "@/lib/islands";
 import { fetchSummaries } from "@/lib/summaries";
 import { latestReleases } from "@/lib/wiki";
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   if (json instanceof Response) return json;
   const parsed = summarySchema.safeParse(json);
   if (!parsed.success) return badRequest("Ungültige Anfrage.");
-  const { islandId, medium, limit, length } = parsed.data;
+  const { islandId, medium, limit, length, lang } = parsed.data;
   const island = islandById(islandId);
   if (!island) return new Response("Unbekannte Insel", { status: 400 });
 
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
     .map((v) => `${v.arc}: ${unit} ${v.start}–${v.end ?? (latest || "laufend")}`)
     .join("; ");
 
-  const key = `${islandId}|${medium}|${limit}|${length}|${latest}`;
+  const key = `${islandId}|${medium}|${limit}|${length}|${latest}|${lang}`;
   const cached = done.get(key);
   if (cached) return new Response(cached, { headers: { "X-Range": encodeURIComponent(rangeText) } });
 
@@ -84,10 +84,12 @@ Nenne alle wichtigen Ereignisse, Kämpfe (wer gegen wen, wie es ausgeht), Enthü
   const result = streamText({
     model: google(MODEL),
     maxOutputTokens: length === "long" ? 6000 : 1500,
-    instructions: `Du fasst One-Piece-Handlung auf Deutsch zusammen.
+    maxRetries: 4,
+    streamRetries: 2,
+    instructions: `Du fasst One-Piece-Handlung zusammen. Schreibe die GESAMTE Zusammenfassung auf ${LANG_NAMES[lang]} (auch Zwischenüberschriften).
 Grundlage sind AUSSCHLIESSLICH die Kurzfassungen der einzelnen ${unit === "Folge" ? "Folgen" : "Kapitel"} aus dem One Piece Wiki, die dir gegeben werden.
 ${limit !== null ? `Der Nutzer ist bei ${unit} ${limit}. Erwähne NICHTS, was danach passiert – auch keine Andeutungen und kein Wissen aus deinem Gedächtnis, das über die Kurzfassungen hinausgeht. Wenn der Abschnitt noch nicht abgeschlossen ist, ende mit dem Stand bei ${unit} ${limit}.` : "Spoiler sind erlaubt."}
-Beginne direkt mit der Zusammenfassung, ohne Einleitungssatz. Benutze die deutschen bzw. gängigen Namen der Figuren.`,
+Beginne direkt mit der Zusammenfassung, ohne Einleitungssatz. Benutze die in dieser Sprache gängigen Namen der Figuren und Orte.`,
     prompt: `Insel: ${island.name} (${island.sea})
 Abschnitte: ${rangeText}
 

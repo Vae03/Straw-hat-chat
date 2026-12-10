@@ -1,5 +1,5 @@
 import { rejectBots } from "@/lib/bot";
-import { badRequest, chatSchema, readJson, sanitizeMessages } from "@/lib/validate";
+import { badRequest, chatSchema, LANG_NAMES, readJson, sanitizeMessages } from "@/lib/validate";
 import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
@@ -8,12 +8,14 @@ import {
   streamText,
   tool,
   toUIMessageStream,
+  type ModelMessage,
   type UIMessage,
 } from "ai";
 import { z } from "zod";
 import { arcsSoFar, findArc, type Medium } from "@/lib/arcs";
 import { currentArcContext } from "@/lib/summaries";
 import { latestReleases, readWikiPage, searchWiki } from "@/lib/wiki";
+import { detectLang } from "@/lib/detectLang";
 
 const wikiTools = {
   aktuellerStand: tool({
@@ -69,6 +71,45 @@ TIPPFEHLER & NAMEN:
 - Nur wenn du wirklich nicht zuordnen kannst, was gemeint ist, frag kurz nach.
 - Beim Tool "merken" immer den korrekten, echten Namen speichern (also "Lieblingsfigur ist Kizaru", nicht den Tippfehler).`;
 
+/** Antwortsprache steht fest (erkannt aus der Nachricht, sonst Seitensprache) – das Modell bekommt nur noch eine klare Ansage. */
+function languageBlock(reply: string, isGerman: boolean) {
+  const names = isGerman
+    ? `Use the German names (e.g. "Ruffy").`
+    : `Use the names common in ${reply} (e.g. "Luffy", never the German "Ruffy"). Translate the German examples below into ${reply}.`;
+  return {
+    top: `LANGUAGE (highest priority): Write your ENTIRE reply in ${reply}. The instructions below are in German only for internal reasons – that is no reason to answer in German. ${names} Save facts with the "merken" tool in ${reply}.`,
+    bottom: `REMINDER: Your reply must be written in ${reply}.`,
+  };
+}
+
+/** Unsichtbarer Hinweis an der letzten Nutzernachricht – kleine Modelle halten sich daran zuverlässiger als an den Systemtext. */
+function withLanguageHint(msgs: ModelMessage[], reply: string): ModelMessage[] {
+  const i = msgs.findLastIndex((m) => m.role === "user");
+  if (i < 0) return msgs;
+  const m = msgs[i] as Extract<ModelMessage, { role: "user" }>;
+  const hint = `
+
+[Answer in ${reply}.]`;
+  const content = typeof m.content === "string" ? m.content + hint : [...m.content, { type: "text" as const, text: hint }];
+  return msgs.map((x, j) => (j === i ? { ...m, content } : x));
+}
+
+/** Text der letzten Nutzernachricht. */
+function lastUserText(msgs: UIMessage[]) {
+  const m = msgs.findLast((x) => x.role === "user");
+  return m ? m.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ") : "";
+}
+
+/** Fehler für den Browser in einen kurzen Code übersetzen (dort wird er übersetzt angezeigt). */
+function errorCode(err: unknown) {
+  const e = err as { message?: string; statusCode?: number; lastError?: { statusCode?: number } } | null;
+  const msg = String(e?.message ?? err);
+  const status = e?.statusCode ?? e?.lastError?.statusCode;
+  if (status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) return "quota";
+  if ((status !== undefined && status >= 500) || /high demand|overloaded|UNAVAILABLE|INTERNAL/i.test(msg)) return "overloaded";
+  return "error";
+}
+
 function memoryBlock(memory: string[]) {
   const base = `GEDÄCHTNIS:
 - Du kannst dir mit dem Tool "merken" Dinge über den Nutzer dauerhaft merken (Name, Lieblingsfigur, Vorlieben …). Mach das unauffällig nebenbei, wenn er so etwas erzählt, und antworte trotzdem ganz normal. Merk dir nichts doppelt.
@@ -109,7 +150,7 @@ REGELN FÜR DEN AKTUELLEN ARC (besonders wichtig):
       : `
 Zum aktuellen Arc liegen keine Kurzfassungen vor. Sei beim aktuellen Arc deshalb besonders vorsichtig: erzähle nur Dinge, die ganz sicher vor ${unitShort} ${progress} passieren, und frag im Zweifel nach.`;
 
-  return `Du bist ein One-Piece-Fan und Chat-Buddy. Antworte auf Deutsch.
+  return `Du bist ein One-Piece-Fan und Chat-Buddy.
 
 ${TONE}
 
@@ -127,13 +168,13 @@ ALLGEMEINE SPOILER-REGELN:
 - Bei Anime-Folgen: Filler-Inhalte dürfen erwähnt werden, wenn sie bis zu dieser Folge liefen.`;
 }
 
-const FULL_INSTRUCTIONS = `Du bist ein One-Piece-Fan und Chat-Buddy mit Wissen über den gesamten Manga und Anime bis zum aktuellen Stand. Antworte auf Deutsch.
+const FULL_INSTRUCTIONS = `Du bist ein One-Piece-Fan und Chat-Buddy mit Wissen über den gesamten Manga und Anime bis zum aktuellen Stand.
 
 ${TONE}
 
 
 - Dein eigenes Wissen hat einen Stichtag und ist für die neuesten Kapitel/Folgen veraltet. Nutze deshalb die Tools wikiSuche und wikiSeite (aktuelles One Piece Wiki), wenn es um neue Kapitel/Folgen, aktuelle Enthüllungen oder Fakten geht, bei denen du unsicher bist. Für "neuestes Kapitel/Folge" zuerst aktuellerStand aufrufen, dann die Seite lesen – nicht Nummern raten. Du hast höchstens 3 Tool-Runden (merken zählt mit) – lies nur die 1–2 wichtigsten Seiten (mehrere Tools gleichzeitig aufrufen ist ok) und schreib dann deine Antwort.
-- Das Wiki ist auf Englisch – antworte trotzdem auf Deutsch.
+- Das Wiki ist auf Englisch – antworte trotzdem in der Sprache des Nutzers.
 - Spoiler sind in diesem Modus ausdrücklich erlaubt.
 - Trenne IMMER klar zwischen offiziellem Kanon und Fan-Theorien:
   - Offizielles (Manga, Anime, SBS, Vivre Cards, Aussagen von Oda) normal beantworten, gern mit Kapitel-/Folgenangabe.
@@ -148,7 +189,7 @@ export async function POST(req: Request) {
   if (json instanceof Response) return json;
   const parsed = chatSchema.safeParse(json);
   if (!parsed.success) return badRequest("Ungültige Anfrage.");
-  const { mode, medium, progress, memory } = parsed.data;
+  const { mode, medium, progress, memory, lang } = parsed.data;
   const clean = sanitizeMessages(parsed.data.messages);
   if ("error" in clean) return badRequest(clean.error ?? "Ungültige Anfrage.");
   let messages: UIMessage[];
@@ -165,19 +206,26 @@ export async function POST(req: Request) {
     ? `${FULL_INSTRUCTIONS}\n\nHeutiges Datum: ${new Date().toISOString().slice(0, 10)}.`
     : await spoilerFreeInstructions(medium, Math.max(1, Math.floor(progress)));
 
+  const replyCode = detectLang(lastUserText(messages), lang) ?? lang;
+  const reply = LANG_NAMES[replyCode];
+  const language = languageBlock(reply, replyCode === "de");
   const result = streamText({
     model: google(MODEL),
-    instructions: `${base}\n\n${memoryBlock(memory)}`,
-    messages: await convertToModelMessages(messages),
+    instructions: `${language.top}\n\n${base}\n\n${memoryBlock(memory)}\n\n${language.bottom}`,
+    messages: withLanguageHint(await convertToModelMessages(messages), reply),
     // Wiki nur im Voll-Modus – im spoilerfreien Modus würde es Spoiler einschleppen.
     // (Google-Suche ist im Gemini-Gratis-Kontingent nicht enthalten.)
     tools: isFull ? { ...wikiTools, ...memoryTool } : memoryTool,
     // Voll-Modus: max. 3 Tool-Runden + Antwort; spoilerfrei: höchstens einmal merken + Antwort.
     stopWhen: isStepCount(isFull ? 4 : 2),
     maxOutputTokens: 2500,
+    // Gemini ist im Gratis-Tarif oft kurz überlastet → öfter neu versuchen, auch mitten im Stream.
+    maxRetries: 4,
+    streamRetries: 2,
+    onError: ({ error }) => console.error("chat stream error:", errorCode(error), error),
   });
 
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream: result.stream, sendSources: true }),
+    stream: toUIMessageStream({ stream: result.stream, sendSources: true, onError: errorCode }),
   });
 }

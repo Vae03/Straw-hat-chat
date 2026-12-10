@@ -1,26 +1,31 @@
+"use client";
+
+import { useI18n } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
 /** Goldener Spenden-Knopf (führt zu PayPal.me). */
 export function DonateButton() {
+  const { t } = useI18n();
   return (
     <a
       href={SITE.donate}
       target="_blank"
       rel="noreferrer"
-      title="Das Projekt mit einer kleinen Spende unterstützen (PayPal)"
-      className="brass-btn shine group inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-extrabold"
+      title={t("donateTitle")}
+      className="brass-btn shine group inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-extrabold sm:px-3.5"
     >
       <span className="inline-block transition group-hover:scale-125 group-hover:-rotate-12">🍖</span>
-      <span className="hidden sm:inline">Spendier mir ein Fleisch</span>
+      <span className="hidden lg:inline">{t("donate")}</span>
     </a>
   );
 }
 
 /** Kleiner Link für die Fußzeile. */
 export function DonateLink() {
+  const { t } = useI18n();
   return (
     <a href={SITE.donate} target="_blank" rel="noreferrer" className="font-bold text-amber-200 hover:text-amber-100">
-      🍖 Unterstützen
+      {t("donateShort")}
     </a>
   );
 }

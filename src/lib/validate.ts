@@ -26,9 +26,24 @@ export async function readJson(req: Request): Promise<unknown | Response> {
 
 const medium = z.enum(["anime", "manga"]);
 const progress = z.number().int().min(1).max(5000);
+/** UI-Sprache (Fallback, falls aus der Nachricht keine Sprache erkennbar ist) */
+export const LANG_NAMES = {
+  de: "Deutsch",
+  en: "English",
+  es: "Español",
+  fr: "Français",
+  it: "Italiano",
+  pt: "Português (Brasil)",
+  pl: "Polski",
+  tr: "Türkçe",
+  ja: "日本語",
+} as const;
+type LangCode = keyof typeof LANG_NAMES;
+const lang = z.enum(Object.keys(LANG_NAMES) as [LangCode, ...LangCode[]]).default("de");
 
 export const chatSchema = z.object({
   mode: z.enum(["spoilerfree", "full"]),
+  lang,
   medium: medium.default("anime"),
   progress: progress.default(1),
   /** Gedächtnis aus dem Browser des Nutzers */
@@ -68,4 +83,5 @@ export const summarySchema = z.object({
   medium,
   limit: progress.nullable(),
   length: z.enum(["short", "long"]),
+  lang,
 });

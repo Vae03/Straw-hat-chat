@@ -1,4 +1,6 @@
 // Zusätzliche Illustrationen für die Seekarte – alles eigene Zeichnungen.
+
+import { useI18n } from "@/lib/i18n";
 // Koordinaten im viewBox 0 0 1600 790 (siehe WorldMap).
 
 const none = { pointerEvents: "none" as const };
@@ -283,15 +285,16 @@ export function GullFlock({ y, dur, delay = 0 }: { y: number; dur: number; delay
 
 /** Schatzkarte-Kartusche mit Titel. */
 export function Cartouche({ x, y }: { x: number; y: number }) {
+  const { t } = useI18n();
   return (
     <g transform={`translate(${x} ${y})`} style={none} filter="url(#shadow)">
       <path d="M -150 -26 H 150 Q 160 -26 160 -16 V 16 Q 160 26 150 26 H -150 Q -160 26 -160 16 V -16 Q -160 -26 -150 -26 Z" fill="url(#parch)" stroke="#7c5a2e" strokeWidth="2" />
       <path d="M -160 -10 q -18 4 -22 20 q 10 -6 22 -4 Z M 160 -10 q 18 4 22 20 q -10 -6 -22 -4 Z" fill="#d6b77c" stroke="#7c5a2e" strokeWidth="1.5" />
       <text y="-3" textAnchor="middle" fontSize="22" fill="#3b2410" fontFamily="var(--font-pirate), Georgia, serif">
-        Seekarte der Grand Line
+        {t("cartoucheTitle")}
       </text>
       <text y="16" textAnchor="middle" fontSize="10" fill="#6b4a22" letterSpacing="3" fontWeight="700">
-        ⚓ LOGBUCH DER STROHHUT-REISE ⚓
+        {t("cartoucheSub")}
       </text>
     </g>
   );
@@ -299,6 +302,7 @@ export function Cartouche({ x, y }: { x: number; y: number }) {
 
 /** Rätselhafte Insel am Ende der Grand Line (nur ohne Begrenzung sichtbar). */
 export function MysteryIsland({ x, y }: { x: number; y: number }) {
+  const { t } = useI18n();
   return (
     <g transform={`translate(${x} ${y})`} style={none}>
       <circle r="34" fill="#fde047" opacity="0.18" filter="url(#glow)">
@@ -311,7 +315,7 @@ export function MysteryIsland({ x, y }: { x: number; y: number }) {
         <animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite" />
       </text>
       <text y="30" textAnchor="middle" fontSize="11" fontWeight="800" fill="#fef9c3" stroke="#020617" strokeWidth="3" paintOrder="stroke">
-        Das Ziel der Reise?
+        {t("mystery")}
       </text>
     </g>
   );

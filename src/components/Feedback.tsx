@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useI18n } from "@/lib/i18n";
 
+// Der Server erwartet die deutschen Werte – angezeigt wird die Übersetzung.
 const CATEGORIES = ["🐞 Fehler", "💡 Idee", "📖 Falsche Info / Spoiler", "💬 Sonstiges"] as const;
+const CAT_KEY = { "🐞 Fehler": "fbCatBug", "💡 Idee": "fbCatIdea", "📖 Falsche Info / Spoiler": "fbCatWrong", "💬 Sonstiges": "fbCatOther" } as const;
 
 // ---- Eigene Ticket-Nummern im Browser merken ----
 type Saved = { id: string; seen: number };
@@ -46,12 +49,14 @@ type Remote =
     };
 
 const STATUS_LABEL = {
-  neu: { text: "🆕 Neu", cls: "bg-amber-400/20 text-amber-300" },
-  in_arbeit: { text: "🔧 In Arbeit", cls: "bg-sky-400/20 text-sky-300" },
-  erledigt: { text: "✅ Erledigt", cls: "bg-emerald-400/20 text-emerald-300" },
-};
+  neu: { key: "fbStatusNew", cls: "bg-amber-400/20 text-amber-300" },
+  in_arbeit: { key: "fbStatusWork", cls: "bg-sky-400/20 text-sky-300" },
+  erledigt: { key: "fbStatusDone", cls: "bg-emerald-400/20 text-emerald-300" },
+} as const;
 
 export default function Feedback({ context }: { context: string }) {
+  const { t, locale } = useI18n();
+  const catLabel = (c: string) => (c in CAT_KEY ? t(CAT_KEY[c as keyof typeof CAT_KEY]) : c);
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"new" | "mine">("new");
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
@@ -85,9 +90,9 @@ export default function Feedback({ context }: { context: string }) {
       setRemote(data.tickets);
       setLoadError("");
     } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Laden fehlgeschlagen.");
+      setLoadError((err instanceof Error && err.message) || t("fbLoadFailed"));
     }
-  }, []);
+  }, [t]);
 
   // Beim Seitenaufruf einmal nachsehen, ob es neue Antworten gibt (nur wenn man Tickets hat).
   useEffect(() => {
@@ -141,7 +146,7 @@ export default function Feedback({ context }: { context: string }) {
       setContact("");
     } catch (err) {
       setStatus("error");
-      setInfo(err instanceof Error ? err.message : "Senden fehlgeschlagen.");
+      setInfo((err instanceof Error && err.message) || t("fbSendFailed"));
     }
   }
 
@@ -164,9 +169,9 @@ export default function Feedback({ context }: { context: string }) {
         }}
         className="relative rounded-full bg-white/10 px-3 py-1 font-bold text-amber-100 ring-1 ring-white/15 transition hover:bg-white/20"
       >
-        💬 Feedback
+        {t("fbButton")}
         {unread > 0 && (
-          <span className="ml-1 rounded-full bg-emerald-500 px-1.5 text-[10px] font-bold text-white">{unread} neu</span>
+          <span className="ml-1 rounded-full bg-emerald-500 px-1.5 text-[10px] font-bold text-white">{t("fbNew", { n: unread })}</span>
         )}
       </button>
 
@@ -177,8 +182,8 @@ export default function Feedback({ context }: { context: string }) {
       >
         <div className="p-5">
           <div className="mb-3 flex items-start justify-between">
-            <h2 className="font-pirate text-3xl text-amber-300">Flaschenpost 🍾</h2>
-            <button onClick={close} className="text-2xl leading-none text-slate-400 hover:text-white" aria-label="Schließen">
+            <h2 className="font-pirate text-3xl text-amber-300">{t("fbTitle")}</h2>
+            <button onClick={close} className="text-2xl leading-none text-slate-400 hover:text-white" aria-label={t("close")}>
               ×
             </button>
           </div>
@@ -188,53 +193,53 @@ export default function Feedback({ context }: { context: string }) {
               onClick={() => setView("new")}
               className={"flex-1 rounded-lg py-1.5 font-semibold " + (view === "new" ? "bg-amber-400 text-slate-900" : "text-slate-300")}
             >
-              ✏️ Neues Ticket
+              {t("fbTabNew")}
             </button>
             <button
               onClick={openMine}
               className={"flex-1 rounded-lg py-1.5 font-semibold " + (view === "mine" ? "bg-amber-400 text-slate-900" : "text-slate-300")}
             >
-              🎫 Meine Tickets{saved.length > 0 && ` (${saved.length})`}
+              {t("fbTabMine")}{saved.length > 0 && ` (${saved.length})`}
               {unread > 0 && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-emerald-400" />}
             </button>
           </div>
 
           {view === "mine" ? (
             <div className="max-h-[60dvh] space-y-3 overflow-y-auto text-sm">
-              {saved.length === 0 && <p className="text-slate-400">Du hast noch keine Tickets geschrieben.</p>}
+              {saved.length === 0 && <p className="text-slate-400">{t("fbNone")}</p>}
               {loadError && <p className="text-red-300">{loadError}</p>}
-              {saved.length > 0 && !remote && !loadError && <p className="text-slate-400">Lade …</p>}
+              {saved.length > 0 && !remote && !loadError && <p className="text-slate-400">{t("fbLoading")}</p>}
               {[...(remote ?? [])].reverse().map((r) => (
                 <div key={r.id} className="rounded-xl bg-slate-800/80 p-3 ring-1 ring-slate-700">
                   <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                     <code className="text-xs text-slate-400">{r.id}</code>
                     {r.found ? (
                       <span className={"rounded px-1.5 py-0.5 text-xs font-semibold " + STATUS_LABEL[r.status].cls}>
-                        {STATUS_LABEL[r.status].text}
+                        {t(STATUS_LABEL[r.status].key)}
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-500">abgelaufen</span>
+                      <span className="text-xs text-slate-500">{t("fbExpired")}</span>
                     )}
                   </div>
                   {r.found ? (
                     <>
                       <p className="text-xs text-slate-400">
-                        {r.category} · {new Date(r.createdAt).toLocaleDateString("de-DE")}
+                        {catLabel(r.category)} · {new Date(r.createdAt).toLocaleDateString(locale)}
                       </p>
                       <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-slate-200">{r.message}</p>
                       {r.replies.map((a) => (
                         <div key={a.at} className="mt-2 rounded-lg bg-emerald-950/50 p-2 ring-1 ring-emerald-800">
                           <p className="text-xs font-semibold text-emerald-300">
-                            💬 Antwort vom Betreiber · {new Date(a.at).toLocaleDateString("de-DE")}
+                            {t("fbReplyFrom")} · {new Date(a.at).toLocaleDateString(locale)}
                           </p>
                           <p className="mt-0.5 whitespace-pre-wrap text-slate-100">{a.text}</p>
                         </div>
                       ))}
-                      {r.replies.length === 0 && <p className="mt-2 text-xs text-slate-500">Noch keine Antwort.</p>}
+                      {r.replies.length === 0 && <p className="mt-2 text-xs text-slate-500">{t("fbNoReply")}</p>}
                     </>
                   ) : (
                     <button onClick={() => forgetTicket(r.id)} className="text-xs text-slate-400 underline">
-                      Aus der Liste entfernen
+                      {t("fbRemove")}
                     </button>
                   )}
                 </div>
@@ -243,10 +248,10 @@ export default function Feedback({ context }: { context: string }) {
           ) : status === "done" ? (
             <div className="space-y-3 text-sm">
               <p className="rounded-lg bg-emerald-900/40 p-3 text-emerald-200 ring-1 ring-emerald-700">
-                ✅ Danke! Dein Ticket <b>{info}</b> ist angekommen. Unter „Meine Tickets“ siehst du, wenn es eine Antwort gibt.
+                {t("fbThanksPre")} <b>{info}</b> {t("fbThanksPost")}
               </p>
               <button onClick={() => setStatus("idle")} className="text-sky-300 underline">
-                Noch ein Ticket schreiben
+                {t("fbAnother")}
               </button>
             </div>
           ) : (
@@ -262,13 +267,13 @@ export default function Feedback({ context }: { context: string }) {
                       (category === c ? "bg-amber-400 text-slate-900" : "bg-slate-800 hover:bg-slate-700")
                     }
                   >
-                    {c}
+                    {catLabel(c)}
                   </button>
                 ))}
               </div>
 
               <label className="block">
-                <span className="text-sky-200/80">Deine Nachricht</span>
+                <span className="text-sky-200/80">{t("fbMessage")}</span>
                 <textarea
                   required
                   minLength={10}
@@ -276,33 +281,32 @@ export default function Feedback({ context }: { context: string }) {
                   rows={5}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Was ist dir aufgefallen? Was wünschst du dir?"
-                  className="mt-1 w-full rounded-lg bg-slate-800 p-2 ring-1 ring-sky-800 outline-none focus:ring-2 focus:ring-amber-400"
+                  placeholder={t("fbMessagePh")}
+                  className="mt-1 w-full rounded-lg bg-slate-800 p-2 text-base sm:text-sm ring-1 ring-sky-800 outline-none focus:ring-2 focus:ring-amber-400"
                 />
                 <span className="text-xs text-slate-500">{message.length}/2000</span>
               </label>
 
               <label className="block">
-                <span className="text-sky-200/80">📧 Deine E-Mail für eine Antwort (optional)</span>
+                <span className="text-sky-200/80">{t("fbEmail")}</span>
                 <input
                   type="email"
                   autoComplete="email"
                   maxLength={100}
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
-                  placeholder="name@beispiel.de"
-                  className="mt-1 w-full rounded-lg bg-slate-800 p-2 ring-1 ring-sky-800 outline-none focus:ring-2 focus:ring-amber-400"
+                  placeholder={t("fbEmailPh")}
+                  className="mt-1 w-full rounded-lg bg-slate-800 p-2 text-base sm:text-sm ring-1 ring-sky-800 outline-none focus:ring-2 focus:ring-amber-400"
                 />
                 <span className="mt-1 block text-xs text-amber-300/90">
-                  Ohne E-Mail-Adresse bekommst du logischerweise keine Antwort.
+                  {t("fbEmailHint")}
                 </span>
               </label>
 
               <p className="text-xs text-slate-400">
-                Dein Ticket wird gespeichert und per Discord an den Betreiber weitergeleitet (nach 90 Tagen
-                automatisch gelöscht). Gib bitte keine sensiblen Daten an. Mehr in der{" "}
+                {t("fbPrivacyPre")}{" "}
                 <a href="/datenschutz" className="underline">
-                  Datenschutzerklärung
+                  {t("fbPrivacyLink")}
                 </a>
                 .
               </p>
@@ -314,7 +318,7 @@ export default function Feedback({ context }: { context: string }) {
                 disabled={status === "sending" || message.trim().length < 10}
                 className="w-full rounded-xl bg-amber-400 py-2.5 font-semibold text-slate-900 hover:bg-amber-300 disabled:opacity-40"
               >
-                {status === "sending" ? "Wird gesendet …" : "Ticket senden"}
+                {status === "sending" ? t("fbSending") : t("fbSend")}
               </button>
             </form>
           )}

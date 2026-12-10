@@ -1,9 +1,11 @@
 "use client";
 
-import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
+import { useEffect, useRef, useState } from "react";
+import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import type { Medium } from "@/lib/arcs";
 import IslandArt from "@/components/IslandArt";
 import MapDecor, { Corner } from "@/components/MapDecor";
+import { localName, useI18n } from "@/lib/i18n";
 import { ISLANDS, ROUTE, islandById, isCurrent, isReached, type Island } from "@/lib/islands";
 
 type Props = {
@@ -126,20 +128,55 @@ function curvePath(pts: Island[]) {
 }
 
 export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
+  const { t, lang } = useI18n();
   const pts = routePoints(medium, limit);
   const visible = ISLANDS.filter((i) => isReached(i, medium, limit));
   const ship = pts.length > 0 ? pts[pts.length - 1] : null;
+  const shipRef = useRef<SVGGElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  // Rahmengröße messen: die Karte füllt den Rahmen immer ganz aus (kein leerer Rand, nicht rausziehbar).
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const { width, height } = e.contentRect;
+      setBox((b) => (b && Math.abs(b.w - width) < 2 && Math.abs(b.h - height) < 2 ? b : { w: width, h: height }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const fit = box ? Math.max(box.w / W, box.h / VH) : 0;
+
+  // Auf schmalen Bildschirmen sieht man nur einen Ausschnitt → direkt zum Schiff.
+  function focusShip(ref: ReactZoomPanPinchRef) {
+    const wrap = ref.instance.wrapperComponent;
+    if (!wrap || wrap.clientWidth >= 640 || !shipRef.current) return;
+    const el = shipRef.current as unknown as HTMLElement;
+    requestAnimationFrame(() => ref.zoomToElement(el, 1.4, 0));
+  }
 
   return (
-    <div className="relative min-h-[32dvh] flex-1 overflow-hidden rounded-2xl bg-[#0b3a5c] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-2 ring-amber-200/25 md:min-h-0">
-      <TransformWrapper minScale={0.6} maxScale={6} initialScale={1} centerOnInit limitToBounds={false} wheel={{ step: WHEEL_STEP }}>
-        {({ zoomIn, zoomOut, resetTransform }) => (
+    <div ref={boxRef} className="relative min-h-[32dvh] flex-1 overflow-hidden rounded-2xl bg-[#0b3a5c] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-2 ring-amber-200/25 md:min-h-0">
+      {box && (
+      <TransformWrapper
+        key={Math.round(fit * 1000)}
+        minScale={1}
+        maxScale={6}
+        initialScale={1}
+        centerOnInit
+        limitToBounds
+        wheel={{ step: WHEEL_STEP }}
+        onInit={focusShip}
+      >
+        {({ zoomIn, zoomOut, centerView }) => (
           <>
             <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
               {[
                 ["+", () => zoomIn()],
                 ["−", () => zoomOut()],
-                ["⟲", () => resetTransform()],
+                ["⟲", () => centerView(1)],
               ].map(([label, fn]) => (
                 <button
                   key={label as string}
@@ -150,8 +187,8 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                 </button>
               ))}
             </div>
-            <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: "100%", height: "100%" }}>
-              <svg viewBox={`0 0 ${W} ${VH}`} className="h-full w-full select-none" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Illustrierte One-Piece-Weltkarte">
+            <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: W * fit, height: VH * fit }}>
+              <svg viewBox={`0 0 ${W} ${VH}`} className="h-full w-full select-none" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t("mapAria")}>
                 <defs>
                   <radialGradient id="sea" cx="50%" cy="50%" r="75%">
                     <stop offset="0" stopColor="#1677ad" />
@@ -255,8 +292,8 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                   <text x="1225" y="760">West Blue</text>
                 </g>
                 <g fill="#ecfeff" opacity="0.55" fontSize="17" fontWeight="800" letterSpacing="5" textAnchor="middle" style={{ pointerEvents: "none" }}>
-                  <text x="470" y="404">GRAND LINE · PARADISE</text>
-                  <text x="1225" y="404">GRAND LINE · NEUE WELT</text>
+                  <text x="470" y="404">{t("mapParadise")}</text>
+                  <text x="1225" y="404">{t("mapNewWorld")}</text>
                   <text x="620" y="370" fontSize="11" opacity="0.7">CALM BELT</text>
                   <text x="620" y="540" fontSize="11" opacity="0.7">CALM BELT</text>
                   <text x="100" y="26" fontSize="12" fill="#fecaca">RED LINE</text>
@@ -289,7 +326,7 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                       onTouchEnd={() => onSelect(isl.id)}
                       className="island cursor-pointer"
                       role="button"
-                      aria-label={isl.name}
+                      aria-label={localName(isl.name, lang, isl.wiki)}
                     >
                       {current && (
                         <circle cx={isl.x} cy={isl.y} r="26" fill="#fbbf24" opacity="0.3" filter="url(#glow)">
@@ -314,7 +351,7 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                         strokeWidth="3"
                         paintOrder="stroke"
                       >
-                        {isl.name}
+                        {localName(isl.name, lang, isl.wiki)}
                       </text>
                     </g>
                   );
@@ -322,7 +359,7 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
 
                 {/* Schiff an der aktuellen Position */}
                 {ship && (
-                  <g transform={`translate(${ship.x + 36} ${ship.y - 10}) scale(1.35) translate(${-(ship.x + 36)} ${-(ship.y - 10)})`}>
+                  <g ref={shipRef} transform={`translate(${ship.x + 36} ${ship.y - 10}) scale(1.35) translate(${-(ship.x + 36)} ${-(ship.y - 10)})`}>
                     <Ship x={ship.x + 36} y={ship.y - 10} />
                   </g>
                 )}
@@ -349,8 +386,9 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
           </>
         )}
       </TransformWrapper>
+      )}
       <div className="pointer-events-none absolute bottom-2 left-2 rounded bg-slate-950/70 px-2 py-1 text-[10px] text-slate-400">
-        Eigene Illustration · Lage der Inseln nicht maßstabsgetreu
+        {t("mapNote")}
       </div>
     </div>
   );

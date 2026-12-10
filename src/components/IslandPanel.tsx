@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import IslandArt from "@/components/IslandArt";
 import type { Medium } from "@/lib/arcs";
+import { localName, useI18n } from "@/lib/i18n";
 import { clippedVisits, islandById, isCurrent } from "@/lib/islands";
 
 type Props = {
@@ -28,6 +29,7 @@ const clientCache = new Map<string, string>();
 
 export default function IslandPanel({ islandId, medium, limit, onClose }: Props) {
   const island = islandById(islandId)!;
+  const { t, lang } = useI18n();
   const [length, setLength] = useState<"short" | "long">("short");
   // Stand der laufenden Anfrage – gehört immer zu genau einem key.
   const [state, setState] = useState<{ key: string; text: string; error: string | null; done: boolean }>({
@@ -37,11 +39,12 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
     done: false,
   });
 
-  const unit = medium === "anime" ? "Folge" : "Kapitel";
-  const units = medium === "anime" ? "Folgen" : "Kapitel";
+  const unit = t(medium === "anime" ? "episode" : "chapter");
+  const units = t(medium === "anime" ? "episodes" : "chapters");
   const visits = clippedVisits(island, medium, limit);
   const current = isCurrent(island, medium, limit);
-  const key = `${islandId}|${medium}|${limit}|${length}`;
+  const noAnswer = t("summaryNoAnswer");
+  const key = `${islandId}|${medium}|${limit}|${length}|${lang}`;
 
   const cached = clientCache.get(key);
   const mine = state.key === key;
@@ -59,7 +62,7 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
         const res = await fetch("/api/summary", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ islandId, medium, limit, length }),
+          body: JSON.stringify({ islandId, medium, limit, length, lang }),
           signal: ctrl.signal,
         });
         if (!res.ok || !res.body) throw new Error(await res.text());
@@ -76,18 +79,15 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
           clientCache.set(key, acc);
           update({ text: acc, done: true });
         } else {
-          update({
-            done: true,
-            error: "Keine Antwort erhalten – evtl. ist das Gratis-Kontingent gerade erschöpft. Bitte gleich nochmal versuchen.",
-          });
+          update({ done: true, error: noAnswer });
         }
       } catch (e) {
         if (!ctrl.signal.aborted)
-          update({ done: true, error: e instanceof Error ? e.message : "Fehler beim Laden." });
+          update({ done: true, error: (e instanceof Error && e.message) || noAnswer });
       }
     })();
     return () => ctrl.abort();
-  }, [key, islandId, medium, limit, length]);
+  }, [key, islandId, medium, limit, length, lang, noAnswer]);
 
   return (
     <aside className="panel float-in flex min-h-[45dvh] flex-1 flex-col overflow-hidden rounded-2xl md:min-h-0 md:max-h-none md:w-[400px] md:flex-none">
@@ -117,22 +117,22 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
         <button
           onClick={onClose}
           className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-xl text-white backdrop-blur hover:bg-black/60"
-          aria-label="Schließen"
+          aria-label={t("close")}
         >
           ×
         </button>
       </div>
       <div className="-mt-6 px-4 pb-3">
         <div className="relative">
-          <h2 className="font-pirate text-3xl leading-tight text-amber-200 drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">{island.name}</h2>
+          <h2 className="font-pirate text-3xl leading-tight text-amber-200 drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">{localName(island.name, lang, island.wiki)}</h2>
           <p className="mt-1 flex flex-wrap gap-1.5 text-xs">
-            <span className="rounded-full bg-white/10 px-2 py-0.5 font-bold text-sky-100">🌊 {island.sea}</span>
-            {current && <span className="animate-pulse rounded-full bg-amber-300 px-2 py-0.5 font-black text-amber-950">⛵ Du bist hier</span>}
+            <span className="rounded-full bg-white/10 px-2 py-0.5 font-bold text-sky-100">🌊 {localName(island.sea, lang)}</span>
+            {current && <span className="animate-pulse rounded-full bg-amber-300 px-2 py-0.5 font-black text-amber-950">{t("youAreHere")}</span>}
           </p>
           <ul className="mt-1 space-y-0.5 text-xs text-slate-300">
             {visits.map((v) => (
               <li key={v.arc}>
-                <b>{v.arc}</b>: {units} {v.start}–{v.end ?? "laufend"}
+                <b>{localName(v.arc, lang)}</b>: {units} {v.start}–{v.end ?? t("running")}
               </li>
             ))}
           </ul>
@@ -149,9 +149,9 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
               (length === l ? "brass-btn" : "text-sky-100 hover:bg-white/10")
             }
           >
-            <span className="block text-sm font-extrabold">{l === "short" ? "⚡ Kurz & knackig" : "📜 Ausführlich"}</span>
+            <span className="block text-sm font-extrabold">{t(l === "short" ? "short" : "long")}</span>
             <span className={"block text-[10px] " + (length === l ? "text-amber-900/80" : "text-sky-200/50")}>
-              {l === "short" ? "das Wichtigste auf einen Blick" : "alles im Detail, mit Kapiteln"}
+              {t(l === "short" ? "shortSub" : "longSub")}
             </span>
           </button>
         ))}
@@ -166,7 +166,7 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
                 <span>•</span>
                 <span>•</span>
               </span>
-              Blättere im Logbuch der {units} …{length === "long" && " (ausführlich dauert etwas länger)"}
+              {t("summaryLoading", { units })}{length === "long" && t("summaryLoadingLong")}
             </p>
             {[92, 78, 85, 60].map((w) => (
               <div key={w} className="h-3 animate-pulse rounded bg-white/10" style={{ width: `${w}%` }} />
@@ -176,7 +176,7 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
         {error && <p className="text-red-300">{error}</p>}
         {text && <ReactMarkdown>{text}</ReactMarkdown>}
         {limit !== null && !loading && text && (
-          <p className="mt-3 rounded-lg bg-emerald-500/10 px-2 py-1 text-xs text-emerald-200/80">🛡️ Nur bis {unit} {limit} – ohne Spoiler danach.</p>
+          <p className="mt-3 rounded-lg bg-emerald-500/10 px-2 py-1 text-xs text-emerald-200/80">{t("summaryOnlyUntil", { unit, n: limit })}</p>
         )}
       </div>
     </aside>

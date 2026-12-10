@@ -8,19 +8,22 @@ import { DiscordButton, DiscordCard } from "@/components/DiscordPromo";
 import { DonateButton, DonateLink } from "@/components/DonateButton";
 import Feedback from "@/components/Feedback";
 import IslandPanel from "@/components/IslandPanel";
+import LanguagePicker from "@/components/LanguagePicker";
 import Logo from "@/components/Logo";
 import WorldMap from "@/components/WorldMap";
 import { findArc, type Medium } from "@/lib/arcs";
+import { localName, useI18n } from "@/lib/i18n";
 
 type Tab = "spoilerfree" | "full" | "map";
 
-const TABS: { id: Tab; icon: string; label: string; sub: string }[] = [
-  { id: "spoilerfree", icon: "🛡️", label: "Spoilerfrei", sub: "bis zu deinem Stand" },
-  { id: "full", icon: "🌊", label: "Alles", sub: "volle Spoiler & Theorien" },
-  { id: "map", icon: "🗺️", label: "Seekarte", sub: "Inseln & Zusammenfassungen" },
-];
+const TABS = [
+  { id: "spoilerfree", icon: "🛡️", label: "tabSpoilerfree", sub: "tabSpoilerfreeSub" },
+  { id: "full", icon: "🌊", label: "tabFull", sub: "tabFullSub" },
+  { id: "map", icon: "🗺️", label: "tabMap", sub: "tabMapSub" },
+] as const;
 
 export default function Home() {
+  const { t, lang } = useI18n();
   const [tab, setTab] = useState<Tab>("spoilerfree");
   const [mapLimited, setMapLimited] = useState(true);
   const [selectedIsland, setSelectedIsland] = useState<string | null>(null);
@@ -50,13 +53,15 @@ export default function Home() {
     }
   }, [medium, validProgress]);
 
-  const unit = medium === "anime" ? "Folge" : "Kapitel";
+  const unit = t(medium === "anime" ? "episode" : "chapter");
+  // Kontext fürs Feedback bleibt deutsch (liest nur der Betreiber).
+  const unitDe = medium === "anime" ? "Folge" : "Kapitel";
 
   const progressControl = (
-    <div className="panel float-in relative z-30 rounded-2xl p-3">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="flex items-center gap-1.5 text-sm font-bold text-amber-200">
-          <span className="text-lg">🧭</span> Log Pose · ich bin bei
+    <div className="panel float-in relative z-30 rounded-2xl p-2.5 sm:p-3">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <span className="flex items-center gap-1.5 text-sm font-bold text-amber-200" title={t("logPose")}>
+          <span className="text-lg">🧭</span> <span className="hidden sm:inline">{t("logPose")}</span>
         </span>
         <div className="flex overflow-hidden rounded-xl ring-1 ring-amber-300/30">
           {(["anime", "manga"] as const).map((m) => (
@@ -64,11 +69,11 @@ export default function Home() {
               key={m}
               onClick={() => setMedium(m)}
               className={
-                "px-3 py-1.5 text-sm font-bold transition " +
+                "px-2.5 py-1.5 text-xs font-bold transition sm:px-3 sm:text-sm " +
                 (medium === m ? "bg-amber-300 text-amber-950" : "bg-slate-900/70 text-sky-100 hover:bg-slate-800")
               }
             >
-              {m === "anime" ? "📺 Folge" : "📖 Kapitel"}
+              {m === "anime" ? `📺 ${t("episode")}` : `📖 ${t("chapter")}`}
             </button>
           ))}
         </div>
@@ -78,9 +83,9 @@ export default function Home() {
           inputMode="numeric"
           value={progressText}
           onChange={(e) => setProgressText(e.target.value)}
-          placeholder="z. B. 420"
-          aria-label={`${unit}-Nummer`}
-          className="w-28 rounded-xl bg-slate-950/70 px-3 py-1.5 text-lg font-extrabold text-amber-100 ring-1 ring-amber-300/30 outline-none placeholder:text-sm placeholder:font-normal placeholder:text-slate-500 focus:ring-2 focus:ring-amber-300"
+          placeholder={t("numberPlaceholder")}
+          aria-label={t("numberLabel", { unit })}
+          className="w-20 rounded-xl bg-slate-950/70 px-2.5 py-1 text-base font-extrabold sm:w-28 sm:px-3 sm:py-1.5 sm:text-lg text-amber-100 ring-1 ring-amber-300/30 outline-none placeholder:text-sm placeholder:font-normal placeholder:text-slate-500 focus:ring-2 focus:ring-amber-300"
         />
         {arc && <ArcDropdown medium={medium} current={arc} onPick={(n) => setProgressText(String(n))} />}
       </div>
@@ -93,43 +98,44 @@ export default function Home() {
   return (
     <main
       className={
-        "mx-auto flex h-dvh w-full flex-col px-3 pt-4 pb-3 sm:px-4 " + (tab === "map" ? "max-w-7xl" : "max-w-3xl")
+        "mx-auto flex h-dvh w-full flex-col px-2.5 pt-2.5 pb-2 sm:px-4 sm:pt-4 sm:pb-3 " + (tab === "map" ? "max-w-7xl" : "max-w-3xl")
       }
     >
-      <header className="mb-3 flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <Logo className="h-12 w-12 shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)] sm:h-14 sm:w-14" />
+      <header className="mb-2 flex items-center justify-between gap-2 sm:mb-3 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <Logo className="h-10 w-10 shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)] sm:h-14 sm:w-14" />
           <div className="min-w-0">
-            <h1 className="font-pirate bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 bg-clip-text text-3xl leading-none text-transparent drop-shadow-[0_3px_0_rgba(60,30,0,0.7)] sm:text-4xl">
+            <h1 className="font-pirate bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 bg-clip-text text-[1.7rem] leading-none whitespace-nowrap text-transparent drop-shadow-[0_3px_0_rgba(60,30,0,0.7)] sm:text-4xl">
               One-Piece Chat
             </h1>
             <p className="truncate text-xs font-semibold text-sky-100/80 sm:text-sm">
-              {arc ? <>Kurs: <b className="text-amber-200">{arc.name}</b> · volle Fahrt voraus! ⛵</> : "Dein KI-Navigator für die Grand Line 🌊"}
+              {arc ? <>{t("course")} <b className="text-amber-200">{localName(arc.name, lang)}</b> · {t("fullSpeed")}</> : t("subtitle")}
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <LanguagePicker />
           <DonateButton />
           <DiscordButton />
         </div>
       </header>
 
 
-      <nav className="wood mx-auto mb-3 grid w-full max-w-3xl grid-cols-3 gap-1.5 rounded-2xl p-1.5">
-        {TABS.map((t) => (
+      <nav className="wood mx-auto mb-2 grid sm:mb-3 w-full max-w-3xl grid-cols-3 gap-1.5 rounded-2xl p-1.5">
+        {TABS.map((tb) => (
           <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
+            key={tb.id}
+            onClick={() => setTab(tb.id)}
             className={
-              "rounded-xl px-2 py-2 text-center transition " +
-              (tab === t.id ? "brass-btn" : "text-amber-50/90 hover:bg-black/20")
+              "rounded-xl px-1 py-1.5 text-center transition sm:px-2 sm:py-2 " +
+              (tab === tb.id ? "brass-btn" : "text-amber-50/90 hover:bg-black/20")
             }
           >
-            <span className="block text-sm font-extrabold sm:text-base">
-              {t.icon} {t.label}
+            <span className="block text-[13px] leading-tight font-extrabold sm:text-base">
+              {tb.icon} {t(tb.label)}
             </span>
-            <span className={"hidden text-[10px] sm:block " + (tab === t.id ? "text-amber-900/80" : "text-amber-100/50")}>
-              {t.sub}
+            <span className={"hidden text-[10px] sm:block " + (tab === tb.id ? "text-amber-900/80" : "text-amber-100/50")}>
+              {t(tb.sub)}
             </span>
           </button>
         ))}
@@ -144,24 +150,15 @@ export default function Home() {
           medium={medium}
           progress={validProgress}
           disabled={!validProgress}
-          placeholder={`Frag etwas – ich kenne alles bis ${unit} ${validProgress ?? "…"}`}
-          suggestions={[
-            "Fass mir den aktuellen Arc kurz zusammen",
-            "Wer ist bisher der stärkste Gegner?",
-            "Welche Teufelsfrüchte kenne ich schon?",
-            "Wie hoch sind die Kopfgelder der Crew gerade?",
-          ]}
+          placeholder={t("sfPlaceholder", { unit, n: validProgress ?? "…" })}
+          suggestions={[t("sfS1"), t("sfS2"), t("sfS3"), t("sfS4")]}
           emptyHint={
             <>
-              <p className="font-pirate text-2xl text-amber-200">Ahoi, Pirat! 🏴‍☠️</p>
+              <p className="font-pirate text-2xl text-amber-200">{t("sfHello")}</p>
               <p className="mt-1">
-                {validProgress ? (
-                  <>Ich weiß alles bis {unit} {validProgress} – und keinen Schritt weiter. Frag drauf los!</>
-                ) : (
-                  <>Stell oben im Log Pose ein, bis zu welcher {unit} du bist. Ich tu dann so, als wüsste ich nur, was bis dahin passiert ist.</>
-                )}
+                {validProgress ? t("sfKnown", { unit, n: validProgress }) : t("sfSetup", { unit })}
               </p>
-              <p className="mt-2 text-xs text-sky-200/50">Eine KI kann sich trotzdem mal vertun – ganz ohne Restrisiko ist das nicht.</p>
+              <p className="mt-2 text-xs text-sky-200/50">{t("sfRisk")}</p>
               <DiscordCard />
             </>
           }
@@ -172,26 +169,19 @@ export default function Home() {
         <div className="float-in flex items-start gap-2 rounded-2xl bg-gradient-to-r from-red-950/80 to-rose-900/60 p-3 text-sm text-red-50 ring-1 ring-red-500/40 backdrop-blur">
           <span className="text-xl">☠️</span>
           <p>
-            <b>Achtung, Spoiler-Gewässer!</b> Hier gibt es alles bis zum aktuellen Manga- und Anime-Stand. Ich schlage bei Bedarf im
-            One Piece Wiki nach – Fan-Theorien werden extra markiert.
+            <b>{t("fullWarnTitle")}</b> {t("fullWarn")}
           </p>
         </div>
         <Chat
           id="full"
           mode="full"
-          placeholder="Frag alles – z. B. „Was ist das One Piece laut Fan-Theorien?“"
-          suggestions={[
-            "Was ist das One Piece laut den besten Fan-Theorien?",
-            "Was ist im neuesten Kapitel passiert?",
-            "Erklär mir die Weltregierung und die Gorosei",
-            "Wer sind die stärksten Kaiser aktuell?",
-          ]}
+          placeholder={t("fullPlaceholder")}
+          suggestions={[t("fullS1"), t("fullS2"), t("fullS3"), t("fullS4")]}
           emptyHint={
             <>
-              <p className="font-pirate text-2xl text-amber-200">Volle Fahrt voraus! 🌊</p>
+              <p className="font-pirate text-2xl text-amber-200">{t("fullHello")}</p>
               <p className="mt-1">
-                Frag nach Kapiteln, Folgen, Figuren, Teufelsfrüchten, Kopfgeldern oder Theorien. Offizielles und Fan-Theorien halte ich klar
-                auseinander.
+                {t("fullHint")}
               </p>
               <DiscordCard />
             </>
@@ -204,8 +194,8 @@ export default function Home() {
           <div className="flex flex-wrap items-start gap-2">
             <div className="wood grid grid-cols-2 gap-1 rounded-2xl p-1">
               {[
-                [true, "🛡️ Bis zu meinem Stand"],
-                [false, "🌊 Ganze Welt"],
+                [true, t("mapLimited")],
+                [false, t("mapAll")],
               ].map(([v, label]) => (
                 <button
                   key={String(v)}
@@ -216,15 +206,15 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            {mapLimited && <div className="min-w-0 flex-1">{progressControl}</div>}
+            {mapLimited && <div className="w-full min-w-0 sm:w-auto sm:flex-1">{progressControl}</div>}
           </div>
 
           {mapLimited && !validProgress ? (
             <div className="panel flex flex-1 flex-col items-center justify-center rounded-2xl p-6 text-center text-sky-100/80">
               <span className="text-5xl">🧭</span>
-              <p className="font-pirate mt-2 text-2xl text-amber-200">Wohin geht die Reise?</p>
+              <p className="font-pirate mt-2 text-2xl text-amber-200">{t("mapWhere")}</p>
               <p className="mt-1 max-w-sm text-sm">
-                Stell oben ein, bis zu welcher {unit} du bist – dann zeigt die Seekarte nur die Route und Inseln bis dahin.
+                {t("mapWhereHint", { unit })}
               </p>
             </div>
           ) : (
@@ -248,30 +238,30 @@ export default function Home() {
           )}
           {!selectedIsland && (mapLimited ? validProgress : true) && (
             <p className="text-center text-xs font-semibold text-sky-100/70">
-              🏝️ Klick auf eine Insel für die Zusammenfassung · Mausrad/Pinch zum Zoomen · Ziehen zum Segeln
+              {t("mapHelp")}
             </p>
           )}
         </section>
       )}
 
-      <footer className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-300/80">
+      <footer className="mt-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5 text-[11px] text-slate-300/80 sm:mt-2 sm:gap-x-4 sm:text-xs">
         <Feedback
           context={
             tab === "map"
-              ? `Karte${mapLimited && validProgress ? ` (bis ${unit} ${validProgress})` : " (ohne Begrenzung)"}${selectedIsland ? `, Insel: ${selectedIsland}` : ""}`
+              ? `Karte${mapLimited && validProgress ? ` (bis ${unitDe} ${validProgress})` : " (ohne Begrenzung)"}${selectedIsland ? `, Insel: ${selectedIsland}` : ""}`
               : tab === "full"
                 ? "Chat: Alles"
-                : `Chat: Spoilerfrei${validProgress ? ` (${unit} ${validProgress})` : ""}`
+                : `Chat: Spoilerfrei${validProgress ? ` (${unitDe} ${validProgress})` : ""}`
           }
         />
         <Link href="/impressum" className="hover:text-white">
-          Impressum
+          {t("imprint")}
         </Link>
         <Link href="/datenschutz" className="hover:text-white">
-          Datenschutz
+          {t("privacy")}
         </Link>
         <DonateLink />
-        <span>Inoffizielles Fan-Projekt · KI kann Fehler machen</span>
+        <span>{t("footerNote")}</span>
       </footer>
     </main>
   );

@@ -58,8 +58,9 @@ export default function Datenschutz() {
       <h2>4. KI-Chat und Zusammenfassungen (Google Gemini)</h2>
       <p>
         Wenn du im Chat eine Frage stellst oder auf der Karte eine Zusammenfassung abrufst, werden
-        deine Eingabe, der bisherige Gesprächsverlauf dieses Chats und dein angegebener Stand
-        (Folge/Kapitel) an die Gemini API der Google LLC bzw. Google Ireland Limited übermittelt, um
+        deine Eingabe, der bisherige Gesprächsverlauf dieses Chats, dein angegebener Stand
+        (Folge/Kapitel), die eingestellte Sprache der Website und ggf. das „Gedächtnis“ der KI (siehe
+        Abschnitt 7) an die Gemini API der Google LLC bzw. Google Ireland Limited übermittelt, um
         eine Antwort zu erzeugen. Deine IP-Adresse wird dabei nicht an Google weitergegeben – die
         Anfrage erfolgt über den Server dieser Website.
       </p>
@@ -109,12 +110,13 @@ export default function Datenschutz() {
       <h2>7. Lokale Speicherung im Browser</h2>
       <p>
         Im lokalen Speicher (localStorage) deines Browsers werden gespeichert: deine zuletzt
-        eingegebene Folge bzw. dein Kapitel, deine bisherigen Chatverläufe (damit sie nach dem Neuladen
+        eingegebene Folge bzw. dein Kapitel, die von dir gewählte Sprache der Website (beim ersten Besuch
+        wird sie nur aus den Spracheinstellungen deines Browsers abgeleitet, ohne etwas zu speichern), deine bisherigen Chatverläufe (damit sie nach dem Neuladen
         noch da sind) und das „Gedächtnis“ der KI – kurze Infos, die du im Chat über dich erzählt hast
         (z. B. deine Lieblingsfigur). Diese Daten liegen nur auf deinem Gerät, nicht auf unserem Server.
         Sie verlassen deinen Browser nur, wenn du eine Frage stellst (siehe Abschnitt 4). Die Speicherung
         ist für die von dir ausdrücklich genutzten Funktionen unbedingt erforderlich (§ 25 Abs. 2 Nr. 2
-        TDDDG). Du kannst sie jederzeit löschen: Chat über „Neu“, Gedächtnis über den 🧠-Knopf, oder
+        TDDDG). Du kannst sie jederzeit löschen: Chat über „Neu“ (auf dem Handy 🧹), Gedächtnis über den 🧠-Knopf, oder
         alles über die Browser-Einstellungen.
       </p>
 

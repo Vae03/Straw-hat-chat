@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
 const ICON =
@@ -20,7 +21,7 @@ export function DiscordButton() {
   return (
     <a
       {...link}
-      className="glow-pulse inline-flex items-center gap-2 rounded-full bg-[#5865F2] px-3.5 py-2 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#4752c4]"
+      className="glow-pulse inline-flex h-9 items-center gap-2 rounded-full bg-[#5865F2] px-2.5 sm:px-3.5 text-sm font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#4752c4]"
     >
       <DiscordIcon className="h-5 w-5" />
       <span className="hidden sm:inline">Discord</span>
@@ -30,6 +31,7 @@ export function DiscordButton() {
 
 /** Mittelgroße Karte (z. B. im leeren Chat). */
 export function DiscordCard() {
+  const { t } = useI18n();
   return (
     <a
       {...link}
@@ -39,8 +41,8 @@ export function DiscordCard() {
         <DiscordIcon className="h-7 w-7 transition group-hover:rotate-12" />
       </span>
       <span className="min-w-0">
-        <b className="block text-sm">Lust auf mehr? Komm in den Discord!</b>
-        <span className="text-xs text-indigo-100">Theorien, Spoiler-Talk, Updates & neue Projekte →</span>
+        <b className="block text-sm">{t("discordTitle")}</b>
+        <span className="text-xs text-indigo-100">{t("discordSub")}</span>
       </span>
     </a>
   );
