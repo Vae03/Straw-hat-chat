@@ -11,6 +11,9 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
+// Mausrad-Zoom: step wird mit deltaY (~100 pro Raster) multipliziert → ~10 % pro Raster.
+const WHEEL_STEP = 0.001;
+
 const W = 1600;
 const H = 900;
 
@@ -61,7 +64,7 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
 
   return (
     <div className="relative min-h-[32dvh] flex-1 overflow-hidden rounded-xl bg-[#0b3a5c] ring-1 ring-sky-900 md:min-h-0">
-      <TransformWrapper minScale={0.6} maxScale={6} initialScale={1} centerOnInit limitToBounds={false} wheel={{ step: 0.15 }}>
+      <TransformWrapper minScale={0.6} maxScale={6} initialScale={1} centerOnInit limitToBounds={false} wheel={{ step: WHEEL_STEP }}>
         {({ zoomIn, zoomOut, resetTransform }) => (
           <>
             <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
