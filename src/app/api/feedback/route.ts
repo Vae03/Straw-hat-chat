@@ -11,9 +11,9 @@ const schema = z.object({
   message: z.string().trim().min(10).max(2000),
   /** Optional: E-Mail für eine Antwort */
   contact: z.union([z.email().max(100), z.literal("")]).optional(),
-  context: z.string().trim().max(200).optional(),
+  context: z.string().trim().max(300).optional(),
   // Honeypot: echte Nutzer sehen das Feld nicht und lassen es leer.
-  website: z.string().max(0).optional(),
+  hp: z.string().max(500).optional(),
 });
 
 export async function POST(req: Request) {
@@ -24,9 +24,18 @@ export async function POST(req: Request) {
   if (body instanceof Response) return body;
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return badRequest("Bitte schreib mindestens 10 Zeichen (max. 2000) und prüf deine E-Mail-Adresse.");
+    const field = parsed.error.issues[0]?.path[0];
+    return badRequest(
+      field === "contact"
+        ? "Die E-Mail-Adresse sieht nicht gültig aus."
+        : field === "message"
+          ? "Bitte schreib mindestens 10 Zeichen (max. 2000)."
+          : "Ungültige Anfrage.",
+    );
   }
-  const { category, message, contact, context } = parsed.data;
+  const { category, message, contact, context, hp } = parsed.data;
+  // Honeypot gefüllt → Bot. So tun, als hätte es geklappt, aber nichts speichern.
+  if (hp) return Response.json({ ok: true, id: "OPC-XXXX-XXXX-XX" });
 
   if (!discordConfigured() || !ticketsConfigured()) {
     return badRequest("Die Feedback-Funktion ist gerade noch nicht eingerichtet.", 503);

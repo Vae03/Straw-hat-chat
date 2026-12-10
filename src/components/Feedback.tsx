@@ -131,7 +131,7 @@ export default function Feedback({ context }: { context: string }) {
       const res = await fetch("/api/feedback", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ category, message, contact: contact || undefined, context, website }),
+        body: JSON.stringify({ category, message, contact: contact.trim() || undefined, context: context.slice(0, 300), hp: website }),
       });
       if (!res.ok) throw new Error(await res.text());
       const { id } = await res.json();
@@ -304,9 +304,13 @@ export default function Feedback({ context }: { context: string }) {
                 tabIndex={-1}
                 autoComplete="off"
                 aria-hidden="true"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                data-form-type="other"
                 value={website}
                 onChange={(e) => setWebsite(e.target.value)}
-                name="website"
+                name="opc_x7q"
+                id="opc_x7q"
                 className="absolute -left-[9999px] h-0 w-0 opacity-0"
               />
 
