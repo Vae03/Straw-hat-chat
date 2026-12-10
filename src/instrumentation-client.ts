@@ -8,5 +8,6 @@ initBotId({
     { path: "/api/chat", method: "POST" },
     { path: "/api/summary", method: "POST" },
     { path: "/api/feedback", method: "POST" },
+    { path: "/api/tickets", method: "POST" },
   ],
 });

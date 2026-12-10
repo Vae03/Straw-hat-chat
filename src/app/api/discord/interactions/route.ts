@@ -1,0 +1,112 @@
+// Discord "Interactions Endpoint": verarbeitet Klicks auf die Ticket-Knöpfe in der DM
+// und das Antwort-Fenster. Jede Anfrage wird mit Discords Ed25519-Signatur geprüft.
+import { createPublicKey, verify } from "node:crypto";
+import { STATUS, ticketMessage } from "@/lib/discord";
+import { getTicket, saveTicket, ticketIdPattern, type TicketStatus } from "@/lib/tickets";
+
+const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+
+function isValidSignature(body: string, signature: string | null, timestamp: string | null) {
+  const hex = process.env.DISCORD_PUBLIC_KEY;
+  if (!hex || !signature || !timestamp || !/^[0-9a-f]{64}$/i.test(hex) || !/^[0-9a-f]{128}$/i.test(signature)) return false;
+  // Alte Anfragen (Replay) ablehnen.
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  try {
+    const key = createPublicKey({ key: Buffer.concat([ED25519_SPKI_PREFIX, Buffer.from(hex, "hex")]), format: "der", type: "spki" });
+    return verify(null, Buffer.from(timestamp + body), key, Buffer.from(signature, "hex"));
+  } catch {
+    return false;
+  }
+}
+
+const reply = (data: unknown) => Response.json(data);
+/** Nur für dich sichtbare Kurzmeldung. */
+const note = (content: string) => reply({ type: 4, data: { content, flags: 64 } });
+
+/** Wert eines Textfelds aus einem Modal holen (alte und neue Komponenten-Struktur). */
+function modalValue(components: unknown, id: string): string | null {
+  if (!Array.isArray(components)) return null;
+  for (const c of components as Record<string, unknown>[]) {
+    if (c?.custom_id === id && typeof c.value === "string") return c.value;
+    const inner = modalValue(c?.components, id) ?? modalValue(c?.component ? [c.component] : null, id);
+    if (inner !== null) return inner;
+  }
+  return null;
+}
+
+type Interaction = {
+  type: number;
+  user?: { id: string };
+  member?: { user?: { id: string } };
+  data?: { custom_id?: string; components?: unknown };
+};
+
+export async function POST(req: Request) {
+  const body = await req.text();
+  if (body.length > 50_000) return new Response("zu groß", { status: 413 });
+  if (!isValidSignature(body, req.headers.get("x-signature-ed25519"), req.headers.get("x-signature-timestamp"))) {
+    return new Response("Ungültige Signatur", { status: 401 });
+  }
+
+  const i = JSON.parse(body) as Interaction;
+
+  // PING von Discord beim Einrichten der URL.
+  if (i.type === 1) return reply({ type: 1 });
+
+  // Nur du darfst Tickets bearbeiten.
+  const userId = i.user?.id ?? i.member?.user?.id;
+  if (userId !== process.env.DISCORD_USER_ID) return note("Das darfst du nicht.");
+
+  const [action, id, value] = (i.data?.custom_id ?? "").split(":");
+  if (!id || !ticketIdPattern.test(id)) return note("Unbekanntes Ticket.");
+
+  // Knopf "Antworten" → Fenster zum Schreiben öffnen.
+  if (i.type === 3 && action === "reply") {
+    return reply({
+      type: 9,
+      data: {
+        custom_id: `replymodal:${id}`,
+        title: `Antwort auf ${id}`.slice(0, 45),
+        components: [
+          {
+            type: 1,
+            components: [
+              {
+                type: 4,
+                custom_id: "text",
+                label: "Deine Antwort (sieht der Nutzer auf der Seite)",
+                style: 2,
+                min_length: 2,
+                max_length: 1000,
+                required: true,
+                placeholder: "Danke für dein Feedback! …",
+              },
+            ],
+          },
+        ],
+      },
+    });
+  }
+
+  const ticket = await getTicket(id);
+  if (!ticket) return note("Ticket nicht gefunden (evtl. nach 90 Tagen gelöscht).");
+
+  // Knöpfe "In Arbeit" / "Erledigt".
+  if (i.type === 3 && action === "status" && value && value in STATUS) {
+    ticket.status = value as TicketStatus;
+    await saveTicket(ticket);
+    return reply({ type: 7, data: ticketMessage(ticket) });
+  }
+
+  // Antwort aus dem Fenster speichern.
+  if (i.type === 5 && action === "replymodal") {
+    const text = modalValue(i.data?.components, "text")?.trim();
+    if (!text) return note("Leere Antwort – nichts gespeichert.");
+    ticket.replies.push({ text: text.slice(0, 1000), at: Date.now() });
+    if (ticket.status === "neu") ticket.status = "in_arbeit";
+    await saveTicket(ticket);
+    return reply({ type: 7, data: ticketMessage(ticket) });
+  }
+
+  return note("Unbekannte Aktion.");
+}

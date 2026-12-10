@@ -18,7 +18,7 @@ export default function Datenschutz() {
           dort <b>keine persönlichen Daten</b> ein.
         </li>
         <li>Besucherstatistiken werden anonymisiert und ohne Cookies erhoben (Vercel Web Analytics).</li>
-        <li>Feedback-Nachrichten werden per Discord an den Betreiber weitergeleitet.</li>
+        <li>Feedback-Tickets werden gespeichert (max. 90 Tage) und per Discord an den Betreiber weitergeleitet.</li>
       </ul>
 
       <h2>1. Verantwortlicher</h2>
@@ -118,14 +118,27 @@ export default function Datenschutz() {
         alles über die Browser-Einstellungen.
       </p>
 
-      <h2>8. Feedback-Funktion (Discord)</h2>
+      <h2>8. Feedback- und Ticket-Funktion (Upstash, Discord)</h2>
       <p>
-        Wenn du über die Feedback-Funktion eine Nachricht sendest, werden deine Nachricht, die gewählte
+        Wenn du über die Feedback-Funktion ein Ticket sendest, werden deine Nachricht, die gewählte
         Kategorie, die aktuelle Seite bzw. der Tab sowie – nur falls du sie freiwillig angibst – deine
-        Kontaktangabe per Discord (Discord Inc., USA) als Direktnachricht an den Betreiber
-        weitergeleitet. Die IP-Adresse wird nicht weitergegeben. Die Daten werden nur zur Bearbeitung
-        deines Feedbacks verwendet und gelöscht, sobald sie dafür nicht mehr benötigt werden.
+        Kontaktangabe gespeichert und per Discord (Discord Inc., USA) als Direktnachricht an den
+        Betreiber weitergeleitet. Gespeichert wird das Ticket in einer Datenbank von Upstash, Inc. (USA,
+        Serverstandort Frankfurt), damit der Betreiber antworten und den Status ändern kann. Die
+        IP-Adresse wird nicht gespeichert oder weitergegeben.
+      </p>
+      <p>
+        Deine Ticket-Nummern werden in deinem Browser (localStorage) gespeichert, damit du unter „Meine
+        Tickets“ Status und Antworten sehen kannst. Wer eine Ticket-Nummer kennt, kann Status und Antwort
+        abrufen – die Nummern sind deshalb lang und zufällig. Tickets werden 90 Tage nach der letzten
+        Änderung automatisch gelöscht; auf Wunsch auch früher (E-Mail genügt).
+      </p>
+      <p>
         Rechtsgrundlage ist Art. 6 Abs. 1 lit. a und f DSGVO.{" "}
+        <a href="https://upstash.com/trust/privacy.pdf" target="_blank" rel="noreferrer">
+          Datenschutzerklärung von Upstash
+        </a>
+        ,{" "}
         <a href="https://discord.com/privacy" target="_blank" rel="noreferrer">
           Datenschutzerklärung von Discord
         </a>

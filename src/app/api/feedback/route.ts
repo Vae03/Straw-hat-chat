@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { rejectBots } from "@/lib/bot";
 import { discordConfigured, sendTicket } from "@/lib/discord";
+import { newTicketId, saveTicket, ticketsConfigured, type Ticket } from "@/lib/tickets";
 import { badRequest, readJson } from "@/lib/validate";
 
 const CATEGORIES = ["🐞 Fehler", "💡 Idee", "📖 Falsche Info / Spoiler", "💬 Sonstiges"] as const;
@@ -14,8 +15,6 @@ const schema = z.object({
   website: z.string().max(0).optional(),
 });
 
-const json = (data: unknown, status = 200) => Response.json(data, { status });
-
 export async function POST(req: Request) {
   const blocked = await rejectBots();
   if (blocked) return blocked;
@@ -24,23 +23,33 @@ export async function POST(req: Request) {
   if (body instanceof Response) return body;
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    if (process.env.NODE_ENV === "development") console.warn("Feedback ungültig:", JSON.stringify(parsed.error.issues));
     return badRequest("Bitte wähle eine Kategorie und schreib mindestens 10 Zeichen (max. 2000).");
   }
   const { category, message, contact, context } = parsed.data;
 
-  if (!discordConfigured()) {
+  if (!discordConfigured() || !ticketsConfigured()) {
     return badRequest("Die Feedback-Funktion ist gerade noch nicht eingerichtet.", 503);
   }
 
-  // Kurze, gut lesbare Ticket-Nummer, z. B. OPC-K3F9Q2.
-  const id = `OPC-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+  const now = Date.now();
+  const ticket: Ticket = {
+    id: newTicketId(),
+    category,
+    message,
+    contact: contact || undefined,
+    context: context ?? "",
+    status: "neu",
+    replies: [],
+    createdAt: now,
+    updatedAt: now,
+  };
 
   try {
-    await sendTicket({ id, category, message, contact, context: context ?? "" });
+    await saveTicket(ticket);
+    await sendTicket(ticket);
   } catch (e) {
-    console.error("Feedback konnte nicht an Discord gesendet werden:", e);
+    console.error("Ticket konnte nicht gespeichert/gesendet werden:", e);
     return badRequest("Senden fehlgeschlagen. Bitte versuch es später nochmal.", 502);
   }
-  return json({ ok: true, id });
+  return Response.json({ ok: true, id: ticket.id });
 }
