@@ -12,8 +12,6 @@ const schema = z.object({
   /** Optional: E-Mail für eine Antwort */
   contact: z.union([z.email().max(100), z.literal("")]).optional(),
   context: z.string().trim().max(300).optional(),
-  // Honeypot: echte Nutzer sehen das Feld nicht und lassen es leer.
-  hp: z.string().max(500).optional(),
 });
 
 export async function POST(req: Request) {
@@ -33,9 +31,8 @@ export async function POST(req: Request) {
           : "Ungültige Anfrage.",
     );
   }
-  const { category, message, contact, context, hp } = parsed.data;
-  // Honeypot gefüllt → Bot. So tun, als hätte es geklappt, aber nichts speichern.
-  if (hp) return Response.json({ ok: true, id: "OPC-XXXX-XXXX-XX" });
+  // Schutz vor Spam: BotID (oben) + Firewall-Rate-Limit pro IP.
+  const { category, message, contact, context } = parsed.data;
 
   if (!discordConfigured() || !ticketsConfigured()) {
     return badRequest("Die Feedback-Funktion ist gerade noch nicht eingerichtet.", 503);
