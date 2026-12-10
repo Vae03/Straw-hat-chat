@@ -134,6 +134,11 @@ export default function Datenschutz() {
         Änderung automatisch gelöscht; auf Wunsch auch früher (E-Mail genügt).
       </p>
       <p>
+        Wenn du eine E-Mail-Adresse angibst und der Betreiber dein Ticket beantwortet, wird die
+        Antwort über das Gmail-Konto des Betreibers (Google) per E-Mail an dich geschickt. Deine
+        E-Mail-Adresse wird ausschließlich dafür verwendet – kein Newsletter, keine Weitergabe.
+      </p>
+      <p>
         Rechtsgrundlage ist Art. 6 Abs. 1 lit. a und f DSGVO.{" "}
         <a href="https://upstash.com/trust/privacy.pdf" target="_blank" rel="noreferrer">
           Datenschutzerklärung von Upstash

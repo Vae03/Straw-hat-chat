@@ -31,6 +31,13 @@ export const STATUS: Record<TicketStatus, { label: string; color: number }> = {
   erledigt: { label: "✅ Erledigt", color: 0x22c55e },
 };
 
+const MAIL_LABEL = {
+  wird_gesendet: "📨 Mail wird gesendet …",
+  gesendet: "📧 per Mail gesendet",
+  fehler: "⚠️ Mail fehlgeschlagen",
+  keine_email: "nur auf der Seite (keine E-Mail)",
+} as const;
+
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 
 /** Embed + Knöpfe für ein Ticket (auch zum Aktualisieren nach Klicks). */
@@ -43,7 +50,7 @@ export function ticketMessage(t: Ticket) {
   ];
   t.replies.forEach((r, i) =>
     fields.push({
-      name: `💬 Deine Antwort${t.replies.length > 1 ? ` ${i + 1}` : ""}`,
+      name: `💬 Deine Antwort${t.replies.length > 1 ? ` ${i + 1}` : ""} · ${MAIL_LABEL[r.mail ?? "keine_email"]}`,
       value: cut(r.text, 1000),
       inline: false,
     }),
@@ -72,6 +79,16 @@ export function ticketMessage(t: Ticket) {
       },
     ],
   };
+}
+
+/** Die Ticket-Nachricht nach einer Interaktion nachträglich aktualisieren (Interaction-Token, 15 Min. gültig). */
+export async function updateInteractionMessage(applicationId: string, token: string, t: Ticket) {
+  const res = await fetch(`${API}/webhooks/${applicationId}/${token}/messages/@original`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(ticketMessage(t)),
+  });
+  if (!res.ok) console.error("Discord-Update fehlgeschlagen:", res.status, await res.text());
 }
 
 export async function sendTicket(t: Ticket) {

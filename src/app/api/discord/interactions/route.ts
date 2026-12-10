@@ -1,8 +1,10 @@
 // Discord "Interactions Endpoint": verarbeitet Klicks auf die Ticket-Knöpfe in der DM
 // und das Antwort-Fenster. Jede Anfrage wird mit Discords Ed25519-Signatur geprüft.
 import { createPublicKey, verify } from "node:crypto";
-import { STATUS, ticketMessage } from "@/lib/discord";
-import { getTicket, saveTicket, ticketIdPattern, type TicketStatus } from "@/lib/tickets";
+import { after } from "next/server";
+import { STATUS, ticketMessage, updateInteractionMessage } from "@/lib/discord";
+import { mailConfigured, sendReplyMail } from "@/lib/mail";
+import { getTicket, saveTicket, ticketIdPattern, type Ticket, type TicketStatus } from "@/lib/tickets";
 
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
@@ -36,6 +38,8 @@ function modalValue(components: unknown, id: string): string | null {
 
 type Interaction = {
   type: number;
+  application_id?: string;
+  token?: string;
   user?: { id: string };
   member?: { user?: { id: string } };
   data?: { custom_id?: string; components?: unknown };
@@ -102,9 +106,27 @@ export async function POST(req: Request) {
   if (i.type === 5 && action === "replymodal") {
     const text = modalValue(i.data?.components, "text")?.trim();
     if (!text) return note("Leere Antwort – nichts gespeichert.");
-    ticket.replies.push({ text: text.slice(0, 1000), at: Date.now() });
+    const canMail = Boolean(ticket.contact) && mailConfigured();
+    const entry: Ticket["replies"][number] = { text: text.slice(0, 1000), at: Date.now(), mail: canMail ? "wird_gesendet" : "keine_email" };
+    ticket.replies.push(entry);
     if (ticket.status === "neu") ticket.status = "in_arbeit";
     await saveTicket(ticket);
+
+    // Mail erst nach der Antwort an Discord senden (Discord wartet nur 3 Sekunden).
+    if (canMail && i.application_id && i.token) {
+      const { application_id, token } = i;
+      after(async () => {
+        try {
+          await sendReplyMail(ticket, entry.text);
+          entry.mail = "gesendet";
+        } catch (e) {
+          console.error("Antwort-Mail fehlgeschlagen:", e);
+          entry.mail = "fehler";
+        }
+        await saveTicket(ticket);
+        await updateInteractionMessage(application_id, token, ticket);
+      });
+    }
     return reply({ type: 7, data: ticketMessage(ticket) });
   }
 

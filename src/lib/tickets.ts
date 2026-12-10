@@ -11,7 +11,8 @@ export type Ticket = {
   contact?: string;
   context: string;
   status: TicketStatus;
-  replies: { text: string; at: number }[];
+  /** mail: Versandstatus der Antwort per E-Mail */
+  replies: { text: string; at: number; mail?: "wird_gesendet" | "gesendet" | "fehler" | "keine_email" }[];
   createdAt: number;
   updatedAt: number;
 };
