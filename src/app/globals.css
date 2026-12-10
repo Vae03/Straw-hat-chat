@@ -32,3 +32,7 @@ body {
 .legal ul { list-style: disc; padding-left: 1.3em; }
 .legal li { margin: 0.25em 0; }
 .legal a { color: #7dd3fc; text-decoration: underline; }
+
+/* Karte: Inseln wippen beim Hovern */
+.island .island-art { transition: transform 0.25s ease; transform-box: view-box; }
+.island:hover .island-art { transform: scale(1.12); }

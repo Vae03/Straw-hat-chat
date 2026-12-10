@@ -8,11 +8,11 @@ export const SITE = {
   name: "One-Piece Chat",
   url: "https://one-piece-chat-peach.vercel.app",
   owner: {
-    name: "[Vorname Nachname]",
-    street: "[Straße Hausnummer]",
-    city: "[PLZ Ort]",
+    name: "Justin Jensen",
+    street: "",
+    city: "24852 Eggebek",
     country: "Deutschland",
-    email: "[E-Mail-Adresse]",
+    email: "Justinjensen1903@gmail.com",
   },
   /** Stand der Datenschutzerklärung */
   privacyDate: "10. Dezember 2026",

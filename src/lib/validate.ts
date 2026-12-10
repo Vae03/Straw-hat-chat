@@ -31,6 +31,8 @@ export const chatSchema = z.object({
   mode: z.enum(["spoilerfree", "full"]),
   medium: medium.default("anime"),
   progress: progress.default(1),
+  /** Gedächtnis aus dem Browser des Nutzers */
+  memory: z.array(z.string().trim().min(1).max(150)).max(30).default([]),
   messages: z
     .array(
       z.object({

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import IslandArt from "@/components/IslandArt";
 import type { Medium } from "@/lib/arcs";
 import { clippedVisits, islandById, isCurrent } from "@/lib/islands";
 
@@ -80,6 +81,13 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
 
   return (
     <aside className="flex min-h-[45dvh] flex-1 flex-col rounded-xl md:min-h-0 md:flex-none bg-slate-900/95 ring-1 ring-sky-800 md:max-h-none md:w-[380px]">
+      <div className="relative h-32 shrink-0 overflow-hidden rounded-t-xl bg-gradient-to-b from-sky-400 via-sky-600 to-[#0b3a5c]">
+        <svg viewBox="-60 -48 120 64" className="h-full w-full" aria-hidden="true">
+          <circle cx={42} cy={-34} r={7} fill="#fde68a" opacity="0.9" />
+          <path d="M-60 6 Q -45 2 -30 6 T 0 6 T 30 6 T 60 6 V 16 H -60 Z" fill="#0e4c74" opacity="0.6" />
+          <IslandArt id={island.id} scale={1.15} />
+        </svg>
+      </div>
       <div className="flex items-start justify-between gap-2 border-b border-slate-700 p-3">
         <div>
           <h2 className="text-lg font-bold text-amber-300">{island.name}</h2>

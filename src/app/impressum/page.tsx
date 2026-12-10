@@ -12,8 +12,12 @@ export default function Impressum() {
       <p>
         {o.name}
         <br />
-        {o.street}
-        <br />
+        {o.street && (
+          <>
+            {o.street}
+            <br />
+          </>
+        )}
         {o.city}
         <br />
         {o.country}

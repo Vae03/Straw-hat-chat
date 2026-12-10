@@ -23,7 +23,7 @@ export default function Datenschutz() {
 
       <h2>1. Verantwortlicher</h2>
       <p>
-        {o.name}, {o.street}, {o.city}, {o.country}
+        {[o.name, o.street, o.city, o.country].filter(Boolean).join(", ")}
         <br />
         E-Mail: {o.email}
       </p>
@@ -80,8 +80,8 @@ export default function Datenschutz() {
         <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">
           Datenschutzerklärung von Google
         </a>
-        . Die Website selbst speichert Chatverläufe nicht dauerhaft; sie liegen nur in deinem Browser,
-        bis du die Seite schließt oder den Chat leerst.
+        . Die Website selbst speichert Chatverläufe nicht auf dem Server; sie liegen nur in deinem
+        Browser (siehe Abschnitt 7).
       </p>
 
       <h2>5. One Piece Wiki (Fandom)</h2>
@@ -108,11 +108,14 @@ export default function Datenschutz() {
 
       <h2>7. Lokale Speicherung im Browser</h2>
       <p>
-        Damit du deinen Stand nicht jedes Mal neu eingeben musst, speichert die Seite deine zuletzt
-        eingegebene Folge bzw. dein Kapitel im lokalen Speicher (localStorage) deines Browsers. Diese
-        Information verlässt deinen Browser nur, wenn du eine Frage stellst (siehe Abschnitt 4). Die
-        Speicherung ist für die von dir ausdrücklich gewünschte Funktion unbedingt erforderlich
-        (§ 25 Abs. 2 Nr. 2 TDDDG). Du kannst sie jederzeit über die Browser-Einstellungen löschen.
+        Im lokalen Speicher (localStorage) deines Browsers werden gespeichert: deine zuletzt
+        eingegebene Folge bzw. dein Kapitel, deine bisherigen Chatverläufe (damit sie nach dem Neuladen
+        noch da sind) und das „Gedächtnis“ der KI – kurze Infos, die du im Chat über dich erzählt hast
+        (z. B. deine Lieblingsfigur). Diese Daten liegen nur auf deinem Gerät, nicht auf unserem Server.
+        Sie verlassen deinen Browser nur, wenn du eine Frage stellst (siehe Abschnitt 4). Die Speicherung
+        ist für die von dir ausdrücklich genutzten Funktionen unbedingt erforderlich (§ 25 Abs. 2 Nr. 2
+        TDDDG). Du kannst sie jederzeit löschen: Chat über „Neu“, Gedächtnis über den 🧠-Knopf, oder
+        alles über die Browser-Einstellungen.
       </p>
 
       <h2>8. Feedback-Funktion (Discord)</h2>

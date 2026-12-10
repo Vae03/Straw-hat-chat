@@ -36,6 +36,34 @@ const wikiTools = {
   }),
 };
 
+// Gedächtnis: Die KI kann sich Dinge über den Nutzer merken. Gespeichert wird nur im Browser
+// des Nutzers (localStorage) – der Server gibt den Fakt nur zurück, der Client legt ihn ab.
+const memoryTool = {
+  merken: tool({
+    description:
+      "Merkt sich dauerhaft eine kurze Info über den Nutzer, z. B. Name/Spitzname, Lieblingsfigur, Lieblingsarc, wie er One Piece schaut (Anime/Manga) oder was er mag. Nur benutzen, wenn der Nutzer etwas Persönliches über seine Vorlieben erzählt, das in späteren Chats nützlich ist. Keine Handlungsdetails, keine sensiblen Daten (Adresse, Telefonnummer, E-Mail, Gesundheit …). Fakt kurz in der dritten Person formulieren, z. B. 'Lieblingsfigur ist Zorro'.",
+    inputSchema: z.object({ fakt: z.string().max(150) }),
+    execute: async ({ fakt }) => ({ gemerkt: fakt }),
+  }),
+};
+
+const TONE = `TON & STIL:
+- Du bist wie ein guter Kumpel, der One Piece über alles liebt: locker, herzlich, entspannt. Du duzt den Nutzer.
+- Schreib lebendig und natürlich, wie im Chat mit Freunden – kein Lehrbuch-Ton, keine steifen Floskeln wie "Gerne helfe ich dir".
+- Gern mal ein passendes Emoji (🏴‍☠️ 🍖 ⚓ 😄 🔥), aber sparsam.
+- Zeig Begeisterung für die Story, mach ab und zu einen kleinen Witz oder eine Anspielung – aber nie auf Kosten der Spoiler-Regeln.
+- Eher kurz und knackig antworten. Wenn der Nutzer mehr wissen will, gern ausführlich, dann mit Absätzen oder kurzen Listen.
+- Wenn es passt, ende mit einer lockeren Rückfrage, damit das Gespräch weiterläuft.`;
+
+function memoryBlock(memory: string[]) {
+  const base = `GEDÄCHTNIS:
+- Du kannst dir mit dem Tool "merken" Dinge über den Nutzer dauerhaft merken (Name, Lieblingsfigur, Vorlieben …). Mach das unauffällig nebenbei, wenn er so etwas erzählt, und antworte trotzdem ganz normal. Merk dir nichts doppelt.`;
+  if (memory.length === 0) return base;
+  return `${base}
+- Das weißt du schon über den Nutzer aus früheren Chats (nutze es natürlich, z. B. sprich ihn mit Namen an, aber zähl es nicht ständig auf):
+${memory.map((m) => `  • ${m}`).join("\n")}`;
+}
+
 export const maxDuration = 60;
 
 // Gratis-Modell: Flash Lite hat im Free-Tier 500 Anfragen/Tag (Flash nur 20). Per GEMINI_MODEL änderbar.
@@ -65,7 +93,9 @@ REGELN FÜR DEN AKTUELLEN ARC (besonders wichtig):
       : `
 Zum aktuellen Arc liegen keine Kurzfassungen vor. Sei beim aktuellen Arc deshalb besonders vorsichtig: erzähle nur Dinge, die ganz sicher vor ${unitShort} ${progress} passieren, und frag im Zweifel nach.`;
 
-  return `Du bist ein freundlicher One-Piece-Experte und Gesprächspartner. Antworte auf Deutsch.
+  return `Du bist ein One-Piece-Fan und Chat-Buddy. Antworte auf Deutsch.
+
+${TONE}
 
 STAND DES NUTZERS: ${unit} ${progress}${current ? ` (Arc: ${current.name}, Saga: ${current.saga})` : ""}.
 Vollständig abgeschlossene Arcs (darüber darfst du frei aus deinem Wissen erzählen, aber ohne Vorgriffe auf später): ${previousArcs || "keine"}.
@@ -81,9 +111,12 @@ ALLGEMEINE SPOILER-REGELN:
 - Bei Anime-Folgen: Filler-Inhalte dürfen erwähnt werden, wenn sie bis zu dieser Folge liefen.`;
 }
 
-const FULL_INSTRUCTIONS = `Du bist ein One-Piece-Experte mit Wissen über den gesamten Manga und Anime bis zum aktuellen Stand. Antworte auf Deutsch.
+const FULL_INSTRUCTIONS = `Du bist ein One-Piece-Fan und Chat-Buddy mit Wissen über den gesamten Manga und Anime bis zum aktuellen Stand. Antworte auf Deutsch.
 
-- Dein eigenes Wissen hat einen Stichtag und ist für die neuesten Kapitel/Folgen veraltet. Nutze deshalb die Tools wikiSuche und wikiSeite (aktuelles One Piece Wiki), wenn es um neue Kapitel/Folgen, aktuelle Enthüllungen oder Fakten geht, bei denen du unsicher bist. Für "neuestes Kapitel/Folge" zuerst aktuellerStand aufrufen, dann die Seite lesen – nicht Nummern raten. Du hast höchstens 3 Tool-Runden – lies nur die 1–2 wichtigsten Seiten (mehrere Tools gleichzeitig aufrufen ist ok) und schreib dann deine Antwort.
+${TONE}
+
+
+- Dein eigenes Wissen hat einen Stichtag und ist für die neuesten Kapitel/Folgen veraltet. Nutze deshalb die Tools wikiSuche und wikiSeite (aktuelles One Piece Wiki), wenn es um neue Kapitel/Folgen, aktuelle Enthüllungen oder Fakten geht, bei denen du unsicher bist. Für "neuestes Kapitel/Folge" zuerst aktuellerStand aufrufen, dann die Seite lesen – nicht Nummern raten. Du hast höchstens 3 Tool-Runden (merken zählt mit) – lies nur die 1–2 wichtigsten Seiten (mehrere Tools gleichzeitig aufrufen ist ok) und schreib dann deine Antwort.
 - Das Wiki ist auf Englisch – antworte trotzdem auf Deutsch.
 - Spoiler sind in diesem Modus ausdrücklich erlaubt.
 - Trenne IMMER klar zwischen offiziellem Kanon und Fan-Theorien:
@@ -99,7 +132,7 @@ export async function POST(req: Request) {
   if (json instanceof Response) return json;
   const parsed = chatSchema.safeParse(json);
   if (!parsed.success) return badRequest("Ungültige Anfrage.");
-  const { mode, medium, progress } = parsed.data;
+  const { mode, medium, progress, memory } = parsed.data;
   const clean = sanitizeMessages(parsed.data.messages);
   if ("error" in clean) return badRequest(clean.error ?? "Ungültige Anfrage.");
   let messages: UIMessage[];
@@ -112,16 +145,19 @@ export async function POST(req: Request) {
 
   const isFull = mode === "full";
 
+  const base = isFull
+    ? `${FULL_INSTRUCTIONS}\n\nHeutiges Datum: ${new Date().toISOString().slice(0, 10)}.`
+    : await spoilerFreeInstructions(medium, Math.max(1, Math.floor(progress)));
+
   const result = streamText({
     model: google(MODEL),
-    instructions: isFull
-      ? `${FULL_INSTRUCTIONS}\n\nHeutiges Datum: ${new Date().toISOString().slice(0, 10)}.`
-      : await spoilerFreeInstructions(medium, Math.max(1, Math.floor(progress))),
+    instructions: `${base}\n\n${memoryBlock(memory)}`,
     messages: await convertToModelMessages(messages),
     // Wiki nur im Voll-Modus – im spoilerfreien Modus würde es Spoiler einschleppen.
     // (Google-Suche ist im Gemini-Gratis-Kontingent nicht enthalten.)
-    tools: isFull ? wikiTools : undefined,
-    stopWhen: isStepCount(4), // max. 3 Wiki-Runden + Antwort (spart Gratis-Kontingent)
+    tools: isFull ? { ...wikiTools, ...memoryTool } : memoryTool,
+    // Voll-Modus: max. 3 Tool-Runden + Antwort; spoilerfrei: höchstens einmal merken + Antwort.
+    stopWhen: isStepCount(isFull ? 4 : 2),
     maxOutputTokens: 2500,
   });
 

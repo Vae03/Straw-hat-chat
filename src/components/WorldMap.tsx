@@ -2,6 +2,7 @@
 
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { Medium } from "@/lib/arcs";
+import IslandArt from "@/components/IslandArt";
 import { ISLANDS, ROUTE, islandById, isCurrent, isReached, type Island } from "@/lib/islands";
 
 type Props = {
@@ -16,6 +17,8 @@ const WHEEL_STEP = 0.001;
 
 const W = 1600;
 const H = 900;
+/** Sichtbarer Ausschnitt (unten leer – so werden die Inseln größer). */
+const VH = 790;
 
 // Deko-Inselchen (deterministisch, damit Server und Client gleich rendern).
 const DECOR = Array.from({ length: 70 }, (_, i) => {
@@ -25,6 +28,69 @@ const DECOR = Array.from({ length: 70 }, (_, i) => {
   };
   return { x: 20 + r(1) * (W - 40), y: 20 + r(2) * (H - 40), s: 3 + r(3) * 7, rot: r(4) * 180 };
 }).filter((d) => !(d.x > 60 && d.x < 140) && !(d.x > 810 && d.x < 890));
+
+const CLOUDS = [
+  { y: 230, s: 1.2, dur: 140, delay: 0 },
+  { y: 620, s: 0.9, dur: 110, delay: 60 },
+  { y: 700, s: 1.4, dur: 170, delay: 120 },
+  { y: 120, s: 0.8, dur: 120, delay: 90 },
+];
+
+/** Selbst gezeichneter Seekönig, der im Calm Belt auf- und abtaucht. */
+function SeaKing({ x, y, flip = false }: { x: number; y: number; flip?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -1 : 1} 1)`} opacity="0.75" style={{ pointerEvents: "none" }}>
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 4;0 -3;0 4" dur="5s" repeatCount="indefinite" />
+        <path d="M-40 6 q 10 -18 20 0 q 10 18 20 0 q 8 -14 16 -8" fill="none" stroke="#7c3aed" strokeWidth="7" strokeLinecap="round" />
+        <path d="M-40 6 q 10 -18 20 0 q 10 18 20 0 q 8 -14 16 -8" fill="none" stroke="#a78bfa" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 5" />
+        <ellipse cx="20" cy="-5" rx="9" ry="6" fill="#7c3aed" />
+        <circle cx="23" cy="-7" r="1.6" fill="#fde047" />
+        <path d="M27 -3 l 5 1 l -5 1" fill="#fff" />
+      </g>
+      <path d="M-46 9 h 76" stroke="#bae6fd" strokeOpacity="0.4" strokeWidth="1.5" />
+    </g>
+  );
+}
+
+/** Kleines Piratenschiff (eigene Zeichnung), schaukelt an der aktuellen Position. */
+function Ship({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} style={{ pointerEvents: "none" }} filter="url(#shadow)">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="3s" repeatCount="indefinite" />
+        <path d="M-14 0 H 14 L 9 8 H -9 Z" fill="#a16207" stroke="#1e293b" strokeWidth="1" />
+        <line x1="0" y1="0" x2="0" y2="-22" stroke="#1e293b" strokeWidth="1.4" />
+        <path d="M-10 -19 Q 0 -14 10 -19 V -5 Q 0 -1 -10 -5 Z" fill="#f8fafc" stroke="#1e293b" strokeWidth="0.8" />
+        <circle cx="0" cy="-12" r="3" fill="#1e293b" />
+        <path d="M-2 -11 h 4" stroke="#f8fafc" strokeWidth="0.8" />
+        <path d="M0 -22 l 7 2 l -7 2 Z" fill="#1e293b" />
+      </g>
+      <path d="M-18 9 q 4 -3 8 0 t 8 0 t 8 0 t 8 0" fill="none" stroke="#e0f2fe" strokeWidth="1.2" opacity="0.8" />
+    </g>
+  );
+}
+
+/** Windrose */
+function Compass({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} opacity="0.75" style={{ pointerEvents: "none" }}>
+      <circle r="48" fill="#0b3a5c" fillOpacity="0.5" stroke="#fde68a" strokeOpacity="0.6" strokeWidth="1.5" />
+      <circle r="38" fill="none" stroke="#fde68a" strokeOpacity="0.35" strokeDasharray="2 4" />
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="-4;4;-4" dur="6s" repeatCount="indefinite" />
+        {[0, 90, 180, 270].map((r) => (
+          <path key={r} d="M0 -42 L7 0 L0 7 L-7 0 Z" fill={r === 0 ? "#ef4444" : "#fde68a"} transform={`rotate(${r})`} />
+        ))}
+        {[45, 135, 225, 315].map((r) => (
+          <path key={r} d="M0 -26 L4 0 L-4 0 Z" fill="#e0f2fe" opacity="0.7" transform={`rotate(${r})`} />
+        ))}
+      </g>
+      <circle r="4" fill="#1e293b" stroke="#fde68a" />
+      <text y="-52" textAnchor="middle" fontSize="13" fontWeight="900" fill="#fde68a">N</text>
+    </g>
+  );
+}
 
 /** Welche Routenpunkte bis zum Stand schon gefahren wurden. */
 function routePoints(medium: Medium, limit: number | null) {
@@ -61,6 +127,7 @@ function curvePath(pts: Island[]) {
 export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
   const pts = routePoints(medium, limit);
   const visible = ISLANDS.filter((i) => isReached(i, medium, limit));
+  const ship = pts.length > 0 ? pts[pts.length - 1] : null;
 
   return (
     <div className="relative min-h-[32dvh] flex-1 overflow-hidden rounded-xl bg-[#0b3a5c] ring-1 ring-sky-900 md:min-h-0">
@@ -83,22 +150,44 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
               ))}
             </div>
             <TransformComponent wrapperStyle={{ width: "100%", height: "100%" }} contentStyle={{ width: "100%", height: "100%" }}>
-              <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full select-none" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Schematische One-Piece-Weltkarte">
+              <svg viewBox={`0 0 ${W} ${VH}`} className="h-full w-full select-none" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Illustrierte One-Piece-Weltkarte">
                 <defs>
-                  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#0b3a5c" />
-                    <stop offset="0.5" stopColor="#0e4c74" />
-                    <stop offset="1" stopColor="#0b3a5c" />
+                  <radialGradient id="sea" cx="50%" cy="50%" r="75%">
+                    <stop offset="0" stopColor="#1677ad" />
+                    <stop offset="0.55" stopColor="#0d5585" />
+                    <stop offset="1" stopColor="#072c4a" />
+                  </radialGradient>
+                  <linearGradient id="grandline" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#22d3ee" stopOpacity="0" />
+                    <stop offset="0.25" stopColor="#22d3ee" stopOpacity="0.35" />
+                    <stop offset="0.5" stopColor="#5eead4" stopOpacity="0.45" />
+                    <stop offset="0.75" stopColor="#22d3ee" stopOpacity="0.35" />
+                    <stop offset="1" stopColor="#22d3ee" stopOpacity="0" />
                   </linearGradient>
-                  <pattern id="calm" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-                    <rect width="14" height="14" fill="#0a2c45" />
-                    <line x1="0" y1="0" x2="0" y2="14" stroke="#0f3a58" strokeWidth="5" />
+                  <linearGradient id="redline" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stopColor="#6b2a20" />
+                    <stop offset="0.45" stopColor="#b4533f" />
+                    <stop offset="0.6" stopColor="#c8664d" />
+                    <stop offset="1" stopColor="#5a2018" />
+                  </linearGradient>
+                  <pattern id="waves" width="60" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M0 15 q 7.5 -6 15 0 t 15 0" fill="none" stroke="#bae6fd" strokeOpacity="0.16" strokeWidth="1.4" />
+                    <path d="M30 29 q 7.5 -6 15 0 t 15 0" fill="none" stroke="#bae6fd" strokeOpacity="0.1" strokeWidth="1.2" />
+                    <animateTransform attributeName="patternTransform" type="translate" from="0 0" to="60 0" dur="12s" repeatCount="indefinite" />
                   </pattern>
-                  <pattern id="rock" width="18" height="18" patternUnits="userSpaceOnUse">
-                    <rect width="18" height="18" fill="#8b3a2e" />
-                    <circle cx="5" cy="6" r="2" fill="#a4483a" />
-                    <circle cx="13" cy="13" r="2.5" fill="#6f2c23" />
+                  <pattern id="calm" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <rect width="40" height="40" fill="#0a3350" />
+                    <ellipse cx="20" cy="20" rx="14" ry="3" fill="#0f4669" opacity="0.8" />
                   </pattern>
+                  <pattern id="rocks" width="30" height="30" patternUnits="userSpaceOnUse">
+                    <path d="M4 20 l 6 -9 l 6 9 Z" fill="#7f3426" opacity="0.6" />
+                    <path d="M18 10 l 5 -7 l 5 7 Z" fill="#dc8a6c" opacity="0.35" />
+                    <circle cx="22" cy="24" r="2" fill="#4a1a13" opacity="0.5" />
+                  </pattern>
+                  <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+                    <stop offset="0.65" stopColor="#000" stopOpacity="0" />
+                    <stop offset="1" stopColor="#020617" stopOpacity="0.65" />
+                  </radialGradient>
                   <filter id="glow">
                     <feGaussianBlur stdDeviation="4" result="b" />
                     <feMerge>
@@ -106,53 +195,75 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                       <feMergeNode in="SourceGraphic" />
                     </feMerge>
                   </filter>
+                  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#020617" floodOpacity="0.55" />
+                  </filter>
                 </defs>
 
-                {/* Meer */}
+                {/* Meer mit wandernden Wellen */}
                 <rect width={W} height={H} fill="url(#sea)" />
-                {/* Calm Belts */}
-                <rect x="0" y="340" width={W} height="50" fill="url(#calm)" opacity="0.9" />
-                <rect x="0" y="510" width={W} height="50" fill="url(#calm)" opacity="0.9" />
-                {/* Grand Line */}
-                <rect x="0" y="390" width={W} height="120" fill="#1574a6" opacity="0.55" />
+                <rect width={W} height={H} fill="url(#waves)" />
 
-                {/* Deko-Inseln */}
+                {/* Calm Belts mit Seekönig */}
+                <rect x="0" y="340" width={W} height="50" fill="url(#calm)" opacity="0.85" />
+                <rect x="0" y="510" width={W} height="50" fill="url(#calm)" opacity="0.85" />
+                <SeaKing x={300} y={372} />
+                <SeaKing x={1180} y={548} flip />
+
+                {/* Grand Line */}
+                <rect x="0" y="385" width={W} height="130" fill="url(#grandline)" />
+                <line x1="0" y1="390" x2={W} y2="390" stroke="#a5f3fc" strokeOpacity="0.25" strokeDasharray="4 10" />
+                <line x1="0" y1="510" x2={W} y2="510" stroke="#a5f3fc" strokeOpacity="0.25" strokeDasharray="4 10" />
+
+                {/* Deko-Inselchen */}
                 {DECOR.map((d, i) => (
-                  <ellipse key={i} cx={d.x} cy={d.y} rx={d.s} ry={d.s * 0.6} transform={`rotate(${d.rot} ${d.x} ${d.y})`} fill="#3f6b4a" opacity="0.35" />
+                  <g key={i} transform={`rotate(${d.rot} ${d.x} ${d.y})`} opacity="0.5">
+                    <ellipse cx={d.x} cy={d.y} rx={d.s + 3} ry={d.s * 0.6 + 2} fill="#67e8f9" opacity="0.25" />
+                    <ellipse cx={d.x} cy={d.y} rx={d.s} ry={d.s * 0.6} fill="#d9bf86" />
+                    <ellipse cx={d.x} cy={d.y - 0.5} rx={d.s * 0.65} ry={d.s * 0.35} fill="#5b9a55" />
+                  </g>
                 ))}
 
                 {/* Red Line */}
-                {[100, 850].map((x) => (
-                  <path
-                    key={x}
-                    d={`M ${x - 28} 0 C ${x - 40} 200, ${x - 18} 300, ${x - 30} 450 S ${x - 22} 750, ${x - 32} ${H} L ${x + 32} ${H} C ${x + 22} 700, ${x + 40} 600, ${x + 28} 450 S ${x + 36} 150, ${x + 26} 0 Z`}
-                    fill="url(#rock)"
-                    stroke="#5a2018"
-                    strokeWidth="2"
-                  />
-                ))}
+                {[100, 850].map((x) => {
+                  const d = `M ${x - 28} 0 C ${x - 40} 200, ${x - 18} 300, ${x - 30} 450 S ${x - 22} 750, ${x - 32} ${H} L ${x + 32} ${H} C ${x + 22} 700, ${x + 40} 600, ${x + 28} 450 S ${x + 36} 150, ${x + 26} 0 Z`;
+                  return (
+                    <g key={x} filter="url(#shadow)">
+                      <path d={d} fill="url(#redline)" stroke="#3b130d" strokeWidth="2" />
+                      <path d={d} fill="url(#rocks)" />
+                      {Array.from({ length: 9 }, (_, i) => (
+                        <path key={i} d={`M ${x - 10 + (i % 3) * 8} ${50 + i * 95} l 7 -14 l 7 14 Z`} fill="#f1f5f9" opacity="0.5" />
+                      ))}
+                    </g>
+                  );
+                })}
 
                 {/* Meeres-Beschriftungen */}
-                <g fill="#7dd3fc" opacity="0.35" fontSize="34" fontWeight="800" letterSpacing="6" textAnchor="middle" style={{ pointerEvents: "none" }}>
-                  <text x="470" y="70">EAST BLUE</text>
-                  <text x="470" y="840">SOUTH BLUE</text>
-                  <text x="1225" y="70">NORTH BLUE</text>
-                  <text x="1225" y="840">WEST BLUE</text>
+                <g fill="#e0f2fe" opacity="0.4" fontSize="34" fontWeight="900" letterSpacing="8" textAnchor="middle" fontFamily="Georgia, serif" fontStyle="italic" style={{ pointerEvents: "none" }}>
+                  <text x="470" y="72">East Blue</text>
+                  <text x="470" y="760">South Blue</text>
+                  <text x="1225" y="72">North Blue</text>
+                  <text x="1225" y="760">West Blue</text>
                 </g>
-                <g fill="#e0f2fe" opacity="0.45" fontSize="18" fontWeight="700" letterSpacing="4" textAnchor="middle" style={{ pointerEvents: "none" }}>
+                <g fill="#ecfeff" opacity="0.55" fontSize="17" fontWeight="800" letterSpacing="5" textAnchor="middle" style={{ pointerEvents: "none" }}>
                   <text x="470" y="404">GRAND LINE · PARADISE</text>
                   <text x="1225" y="404">GRAND LINE · NEUE WELT</text>
-                  <text x="470" y="368" fontSize="12" opacity="0.8">CALM BELT</text>
-                  <text x="470" y="540" fontSize="12" opacity="0.8">CALM BELT</text>
-                  <text x="100" y="30" fontSize="13">RED LINE</text>
-                  <text x="850" y="30" fontSize="13">RED LINE</text>
+                  <text x="620" y="370" fontSize="11" opacity="0.7">CALM BELT</text>
+                  <text x="620" y="540" fontSize="11" opacity="0.7">CALM BELT</text>
+                  <text x="100" y="26" fontSize="12" fill="#fecaca">RED LINE</text>
+                  <text x="850" y="26" fontSize="12" fill="#fecaca">RED LINE</text>
                 </g>
+
+                <Compass x={1505} y={690} />
 
                 {/* Route */}
                 {pts.length > 1 && (
                   <>
-                    <path d={curvePath(pts)} fill="none" stroke="#000" strokeOpacity="0.35" strokeWidth="6" />
-                    <path d={curvePath(pts)} fill="none" stroke="#fbbf24" strokeWidth="3" strokeDasharray="10 7" strokeLinecap="round" />
+                    <path d={curvePath(pts)} fill="none" stroke="#020617" strokeOpacity="0.4" strokeWidth="7" strokeLinecap="round" />
+                    <path d={curvePath(pts)} fill="none" stroke="#fde68a" strokeOpacity="0.35" strokeWidth="6" filter="url(#glow)" />
+                    <path d={curvePath(pts)} fill="none" stroke="#fbbf24" strokeWidth="2.6" strokeDasharray="10 8" strokeLinecap="round">
+                      <animate attributeName="stroke-dashoffset" from="36" to="0" dur="1.6s" repeatCount="indefinite" />
+                    </path>
                   </>
                 )}
 
@@ -160,32 +271,33 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                 {visible.map((isl) => {
                   const current = isCurrent(isl, medium, limit);
                   const sel = selected === isl.id;
-                  const sky = isl.sea === "Himmel";
                   return (
-                    <g key={isl.id} onClick={() => onSelect(isl.id)} onTouchEnd={() => onSelect(isl.id)} className="cursor-pointer" role="button" aria-label={isl.name}>
-                      {current && <circle cx={isl.x} cy={isl.y} r="20" fill="#fbbf24" opacity="0.35" filter="url(#glow)"><animate attributeName="r" values="14;24;14" dur="2s" repeatCount="indefinite" /></circle>}
-                      {sky ? (
-                        <g>
-                          <ellipse cx={isl.x} cy={isl.y} rx="26" ry="11" fill="#f1f5f9" />
-                          <ellipse cx={isl.x - 12} cy={isl.y - 6} rx="12" ry="9" fill="#f8fafc" />
-                          <ellipse cx={isl.x + 10} cy={isl.y - 7} rx="13" ry="10" fill="#f8fafc" />
-                        </g>
-                      ) : (
-                        <path
-                          d={`M ${isl.x - 13} ${isl.y + 2} q 4 -12 14 -10 q 10 -3 12 6 q 3 9 -8 11 q -12 4 -18 -7 z`}
-                          fill={isl.offRoute ? "#64748b" : "#d6b47a"}
-                          stroke="#3f2d14"
-                          strokeWidth="1.5"
-                        />
+                    <g
+                      key={isl.id}
+                      onClick={() => onSelect(isl.id)}
+                      onTouchEnd={() => onSelect(isl.id)}
+                      className="island cursor-pointer"
+                      role="button"
+                      aria-label={isl.name}
+                    >
+                      {current && (
+                        <circle cx={isl.x} cy={isl.y} r="26" fill="#fbbf24" opacity="0.3" filter="url(#glow)">
+                          <animate attributeName="r" values="20;32;20" dur="2.4s" repeatCount="indefinite" />
+                        </circle>
                       )}
-                      <circle cx={isl.x} cy={isl.y} r="16" fill="transparent" />
-                      <circle cx={isl.x} cy={isl.y} r={sel ? 6 : 4} fill={current ? "#f59e0b" : sel ? "#38bdf8" : "#7c2d12"} stroke="#fff" strokeWidth="1.5" />
+                      {sel && <ellipse cx={isl.x} cy={isl.y + 2} rx="30" ry="15" fill="none" stroke="#7dd3fc" strokeWidth="2.5" strokeDasharray="5 4" />}
+                      <circle cx={isl.x} cy={isl.y - 6} r="24" fill="transparent" />
+                      <g filter="url(#shadow)">
+                        <g className="island-art" style={{ transformOrigin: `${isl.x}px ${isl.y}px` }}>
+                          <IslandArt id={isl.id} x={isl.x} y={isl.y} scale={0.9} dim={isl.offRoute} />
+                        </g>
+                      </g>
                       <text
                         x={isl.x}
-                        y={isl.y + (sky ? -20 : 26)}
+                        y={isl.y + 26}
                         textAnchor="middle"
-                        fontSize="13"
-                        fontWeight="700"
+                        fontSize="12.5"
+                        fontWeight="800"
                         fill={sel ? "#7dd3fc" : current ? "#fcd34d" : "#f8fafc"}
                         stroke="#020617"
                         strokeWidth="3"
@@ -196,13 +308,30 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                     </g>
                   );
                 })}
+
+                {/* Schiff an der aktuellen Position */}
+                {ship && <Ship x={ship.x + 34} y={ship.y - 8} />}
+
+                {/* Ziehende Wolken */}
+                {CLOUDS.map((c, i) => (
+                  <g key={i} opacity="0.22" style={{ pointerEvents: "none" }}>
+                    <animateTransform attributeName="transform" type="translate" from={`-300 0`} to={`${W + 300} 0`} dur={`${c.dur}s`} begin={`-${c.delay}s`} repeatCount="indefinite" />
+                    <ellipse cx={0} cy={c.y} rx={70 * c.s} ry={18 * c.s} fill="#fff" />
+                    <ellipse cx={-25 * c.s} cy={c.y - 12 * c.s} rx={30 * c.s} ry={18 * c.s} fill="#fff" />
+                    <ellipse cx={20 * c.s} cy={c.y - 16 * c.s} rx={36 * c.s} ry={22 * c.s} fill="#fff" />
+                  </g>
+                ))}
+
+                {/* Vignette + Rahmen */}
+                <rect width={W} height={VH} fill="url(#vignette)" style={{ pointerEvents: "none" }} />
+                <rect x="6" y="6" width={W - 12} height={VH - 12} rx="14" fill="none" stroke="#fbbf24" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="2 6" style={{ pointerEvents: "none" }} />
               </svg>
             </TransformComponent>
           </>
         )}
       </TransformWrapper>
       <div className="pointer-events-none absolute bottom-2 left-2 rounded bg-slate-950/70 px-2 py-1 text-[10px] text-slate-400">
-        Schematische Karte · Lage der Inseln nicht maßstabsgetreu
+        Eigene Illustration · Lage der Inseln nicht maßstabsgetreu
       </div>
     </div>
   );
