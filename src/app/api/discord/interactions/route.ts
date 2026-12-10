@@ -3,6 +3,7 @@
 import { createPublicKey, verify } from "node:crypto";
 import { after } from "next/server";
 import { STATUS, ticketMessage, updateInteractionMessage } from "@/lib/discord";
+import { handleGuildButton } from "@/lib/discordGuild";
 import { mailConfigured, sendReplyMail } from "@/lib/mail";
 import { getTicket, saveTicket, ticketIdPattern, type Ticket, type TicketStatus } from "@/lib/tickets";
 
@@ -41,7 +42,8 @@ type Interaction = {
   application_id?: string;
   token?: string;
   user?: { id: string };
-  member?: { user?: { id: string } };
+  guild_id?: string;
+  member?: { user?: { id: string }; roles?: string[] };
   data?: { custom_id?: string; components?: unknown };
 };
 
@@ -56,6 +58,17 @@ export async function POST(req: Request) {
 
   // PING von Discord beim Einrichten der URL.
   if (i.type === 1) return reply({ type: 1 });
+
+  // Server-Buttons (Regeln akzeptieren, Rollen wählen) – für alle Mitglieder.
+  const cid = i.data?.custom_id ?? "";
+  if (i.type === 3 && i.guild_id && i.member && (cid === "verify" || cid.startsWith("role:"))) {
+    try {
+      return note(await handleGuildButton(i.guild_id, i.member, cid));
+    } catch (e) {
+      console.error("Server-Button fehlgeschlagen:", e);
+      return note("Da ist etwas schiefgelaufen – versuch es gleich nochmal.");
+    }
+  }
 
   // Nur du darfst Tickets bearbeiten.
   const userId = i.user?.id ?? i.member?.user?.id;
