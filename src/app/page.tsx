@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Chat from "@/components/Chat";
+import IslandPanel from "@/components/IslandPanel";
+import WorldMap from "@/components/WorldMap";
 import { findArc, type Medium } from "@/lib/arcs";
 
-type Tab = "spoilerfree" | "full";
+type Tab = "spoilerfree" | "full" | "map";
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("spoilerfree");
+  const [mapLimited, setMapLimited] = useState(true);
+  const [selectedIsland, setSelectedIsland] = useState<string | null>(null);
   const [medium, setMedium] = useState<Medium>("anime");
   const [progressText, setProgressText] = useState("");
 
@@ -39,26 +43,7 @@ export default function Home() {
 
   const unit = medium === "anime" ? "Folge" : "Kapitel";
 
-  return (
-    <main className="mx-auto flex h-dvh w-full max-w-3xl flex-col px-4 pt-6 pb-4">
-      <header className="mb-4 text-center">
-        <h1 className="text-3xl font-black tracking-tight text-amber-400">
-          One-Piece Chat
-        </h1>
-        <p className="text-sm text-sky-200/70">Quatsch mit einer KI über die Grand Line</p>
-      </header>
-
-      <nav className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-900/80 p-1 ring-1 ring-sky-900">
-        <TabButton active={tab === "spoilerfree"} onClick={() => setTab("spoilerfree")}>
-          🛡️ Spoilerfrei
-        </TabButton>
-        <TabButton active={tab === "full"} onClick={() => setTab("full")}>
-          🌊 Alles (mit Spoilern)
-        </TabButton>
-      </nav>
-
-      {/* Beide Chats bleiben gemountet, damit der Verlauf beim Tab-Wechsel erhalten bleibt. */}
-      <section className={tab === "spoilerfree" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+  const progressControl = (
         <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-900/60 p-3 ring-1 ring-sky-900">
           <label className="text-sm text-sky-100">Ich bin bei</label>
           <select
@@ -84,6 +69,37 @@ export default function Home() {
             </span>
           )}
         </div>
+  );
+
+  return (
+    <main
+      className={
+        "mx-auto flex h-dvh w-full flex-col px-4 pt-6 pb-4 " +
+        (tab === "map" ? "max-w-7xl" : "max-w-3xl")
+      }
+    >
+      <header className="mb-4 text-center">
+        <h1 className="text-3xl font-black tracking-tight text-amber-400">
+          One-Piece Chat
+        </h1>
+        <p className="text-sm text-sky-200/70">Quatsch mit einer KI über die Grand Line</p>
+      </header>
+
+      <nav className="mx-auto mb-4 grid w-full max-w-3xl grid-cols-3 gap-1 rounded-xl bg-slate-900/80 p-1 ring-1 ring-sky-900">
+        <TabButton active={tab === "spoilerfree"} onClick={() => setTab("spoilerfree")}>
+          🛡️ Spoilerfrei
+        </TabButton>
+        <TabButton active={tab === "full"} onClick={() => setTab("full")}>
+          🌊 Alles
+        </TabButton>
+        <TabButton active={tab === "map"} onClick={() => setTab("map")}>
+          🗺️ Karte
+        </TabButton>
+      </nav>
+
+      {/* Alle Tabs bleiben gemountet, damit der Verlauf beim Tab-Wechsel erhalten bleibt. */}
+      <section className={tab === "spoilerfree" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
+        {progressControl}
 
         <Chat
           id="spoilerfree"
@@ -123,6 +139,52 @@ export default function Home() {
           }
         />
       </section>
+
+      {tab === "map" && (
+        <section className="flex min-h-0 flex-1 flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-900/80 p-1 ring-1 ring-sky-900">
+              <TabButton active={mapLimited} onClick={() => setMapLimited(true)}>
+                🛡️ Bis zu meinem Stand
+              </TabButton>
+              <TabButton active={!mapLimited} onClick={() => setMapLimited(false)}>
+                🌊 Ohne Begrenzung
+              </TabButton>
+            </div>
+            {mapLimited && progressControl}
+          </div>
+
+          {mapLimited && !validProgress ? (
+            <div className="rounded-xl bg-slate-900/60 p-6 text-center text-sm text-sky-200/70 ring-1 ring-sky-900">
+              Gib ein, bis zu welcher {unit} du bist – dann zeigt die Karte nur die Route und
+              Inseln bis dahin.
+            </div>
+          ) : (
+            <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
+              <WorldMap
+                medium={medium}
+                limit={mapLimited ? validProgress! : null}
+                selected={selectedIsland}
+                onSelect={setSelectedIsland}
+              />
+              {selectedIsland && (
+                <IslandPanel
+                  key={selectedIsland}
+                  islandId={selectedIsland}
+                  medium={medium}
+                  limit={mapLimited ? validProgress! : null}
+                  onClose={() => setSelectedIsland(null)}
+                />
+              )}
+            </div>
+          )}
+          {!selectedIsland && (
+            <p className="text-center text-xs text-sky-200/60">
+              Klick auf eine Insel für eine Zusammenfassung · Mausrad/Pinch zum Zoomen · Ziehen zum Verschieben
+            </p>
+          )}
+        </section>
+      )}
     </main>
   );
 }

@@ -19,7 +19,7 @@ function extractShortSummary(wikitext: string): string | null {
   return text || null;
 }
 
-async function fetchSummaries(titles: string[]): Promise<Map<string, string | null>> {
+export async function fetchSummaries(titles: string[]): Promise<Map<string, string | null>> {
   const missing = titles.filter((t) => !cache.has(t));
   for (let i = 0; i < missing.length; i += BATCH) {
     const chunk = missing.slice(i, i + BATCH);
