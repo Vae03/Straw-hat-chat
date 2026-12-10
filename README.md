@@ -3,7 +3,7 @@
 Website zum Chatten mit einer KI über One Piece – mit zwei Tabs:
 
 1. **🛡️ Spoilerfrei** – du gibst deine aktuelle Anime-Folge oder dein Manga-Kapitel ein, und die KI antwortet nur mit dem Wissen bis dahin.
-2. **🌊 Alles (mit Spoilern)** – Chat mit allen Infos aus Manga und Anime bis zum aktuellen Stand (mit Google-Suche). Fan-Theorien werden als solche gekennzeichnet.
+2. **🌊 Alles (mit Spoilern)** – Chat mit allen Infos aus Manga und Anime bis zum aktuellen Stand (die KI schlägt dafür im aktuellen [One Piece Wiki](https://onepiece.fandom.com) nach). Fan-Theorien werden als solche gekennzeichnet.
 
 Die KI ist **Google Gemini** über das kostenlose Kontingent der Gemini API.
 
@@ -25,4 +25,5 @@ Dann http://localhost:3000 öffnen.
 - `src/app/page.tsx` – Oberfläche mit den zwei Tabs
 - `src/components/Chat.tsx` – Chatfenster
 - `src/app/api/chat/route.ts` – KI-Anfrage (Spoiler-Regeln und Prompt)
+- `src/lib/wiki.ts` – kostenloser Zugriff aufs One Piece Wiki
 - `src/lib/arcs.ts` – Arc-Grenzen (Folgen/Kapitel) für den Spoilerschutz

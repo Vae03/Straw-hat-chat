@@ -4,15 +4,39 @@ import {
   createUIMessageStreamResponse,
   isStepCount,
   streamText,
+  tool,
   toUIMessageStream,
   type UIMessage,
 } from "ai";
+import { z } from "zod";
 import { arcsSoFar, findArc, type Medium } from "@/lib/arcs";
+import { latestReleases, readWikiPage, searchWiki } from "@/lib/wiki";
+
+const wikiTools = {
+  aktuellerStand: tool({
+    description:
+      "Liefert die Titel der neuesten Manga-Kapitel- und Anime-Folgen-Seiten im One Piece Wiki. Immer zuerst benutzen, wenn nach dem neuesten/aktuellen Stand gefragt wird.",
+    inputSchema: z.object({}),
+    execute: async () => latestReleases(),
+  }),
+  wikiSuche: tool({
+    description:
+      "Durchsucht das englische One Piece Wiki (onepiece.fandom.com, aktuell gepflegt). Liefert passende Seitentitel. Suchbegriffe auf Englisch, z. B. 'Imu', 'Chapter 1201', 'Episode 1160', 'Elbaf Arc'.",
+    inputSchema: z.object({ query: z.string() }),
+    execute: async ({ query }) => searchWiki(query),
+  }),
+  wikiSeite: tool({
+    description:
+      "Liest den Inhalt einer Seite aus dem One Piece Wiki (Titel exakt wie aus wikiSuche).",
+    inputSchema: z.object({ title: z.string() }),
+    execute: async ({ title }) => readWikiPage(title),
+  }),
+};
 
 export const maxDuration = 60;
 
 // Gratis-Modell aus dem Gemini-Free-Tier; per GEMINI_MODEL in .env.local änderbar.
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
 
 type Body = {
   messages: UIMessage[];
@@ -45,7 +69,8 @@ ABSOLUT WICHTIGE SPOILER-REGELN:
 
 const FULL_INSTRUCTIONS = `Du bist ein One-Piece-Experte mit Wissen über den gesamten Manga und Anime bis zum aktuellen Stand. Antworte auf Deutsch.
 
-- Nutze die Google-Suche, um den aktuellsten Stand zu prüfen (neuestes Manga-Kapitel, neueste Anime-Folge, aktuelle Enthüllungen, News, Live-Action, Filme), besonders wenn es um neue Kapitel/Folgen oder Fakten geht, bei denen du unsicher bist.
+- Dein eigenes Wissen hat einen Stichtag und ist für die neuesten Kapitel/Folgen veraltet. Nutze deshalb die Tools wikiSuche und wikiSeite (aktuelles One Piece Wiki), wenn es um neue Kapitel/Folgen, aktuelle Enthüllungen oder Fakten geht, bei denen du unsicher bist. Für "neuestes Kapitel/Folge" zuerst aktuellerStand aufrufen, dann die Seite lesen – nicht Nummern raten. Halte die Zahl der Tool-Aufrufe klein (meist 1–3 reichen) und schreib dann deine Antwort.
+- Das Wiki ist auf Englisch – antworte trotzdem auf Deutsch.
 - Spoiler sind in diesem Modus ausdrücklich erlaubt.
 - Trenne IMMER klar zwischen offiziellem Kanon und Fan-Theorien:
   - Offizielles (Manga, Anime, SBS, Vivre Cards, Aussagen von Oda) normal beantworten, gern mit Kapitel-/Folgenangabe.
@@ -61,12 +86,13 @@ export async function POST(req: Request) {
   const result = streamText({
     model: google(MODEL),
     instructions: isFull
-      ? FULL_INSTRUCTIONS
+      ? `${FULL_INSTRUCTIONS}\n\nHeutiges Datum: ${new Date().toISOString().slice(0, 10)}.`
       : spoilerFreeInstructions(medium, Math.max(1, Math.floor(progress))),
     messages: await convertToModelMessages(messages),
-    // Websuche nur im Voll-Modus – im spoilerfreien Modus würde sie Spoiler einschleppen.
-    tools: isFull ? { google_search: google.tools.googleSearch({}) } : undefined,
-    stopWhen: isStepCount(3),
+    // Wiki nur im Voll-Modus – im spoilerfreien Modus würde es Spoiler einschleppen.
+    // (Google-Suche ist im Gemini-Gratis-Kontingent nicht enthalten.)
+    tools: isFull ? wikiTools : undefined,
+    stopWhen: isStepCount(8),
   });
 
   return createUIMessageStreamResponse({

@@ -54,7 +54,25 @@ export default function Chat({
         )}
 
         {messages.map((m) => {
-          const sources = m.parts.filter((p) => p.type === "source-url");
+          // Gelesene Wiki-Seiten als Quellen anzeigen.
+          const sources: { id: string; url: string; title: string }[] = [];
+          for (const p of m.parts) {
+            if (
+              p.type === "tool-wikiSeite" &&
+              p.state === "output-available" &&
+              p.output &&
+              typeof p.output === "object" &&
+              "url" in p.output
+            ) {
+              const out = p.output as { url: string; title: string };
+              if (!sources.some((s) => s.url === out.url))
+                sources.push({ id: p.toolCallId, url: out.url, title: out.title });
+            }
+          }
+          const lookingUp =
+            m.role === "assistant" &&
+            !m.parts.some((p) => p.type === "text") &&
+            m.parts.some((p) => p.type.startsWith("tool-"));
           return (
             <div
               key={m.id}
@@ -78,22 +96,23 @@ export default function Chat({
                     )
                   ) : null,
                 )}
+                {lookingUp && busy && (
+                  <p className="text-sm text-sky-200/70">📖 Schlage im One Piece Wiki nach …</p>
+                )}
                 {sources.length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-700 pt-2 text-xs">
-                    <span className="text-slate-400">Quellen:</span>
-                    {sources.map((s) =>
-                      s.type === "source-url" ? (
-                        <a
-                          key={s.sourceId}
-                          href={s.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-sky-300 underline hover:text-sky-200"
-                        >
-                          {s.title ?? new URL(s.url).hostname}
-                        </a>
-                      ) : null,
-                    )}
+                    <span className="text-slate-400">📖 Wiki:</span>
+                    {sources.map((s) => (
+                      <a
+                        key={s.id}
+                        href={s.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-sky-300 underline hover:text-sky-200"
+                      >
+                        {s.title}
+                      </a>
+                    ))}
                   </div>
                 )}
               </div>

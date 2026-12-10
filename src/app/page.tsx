@@ -109,7 +109,7 @@ export default function Home() {
       <section className={tab === "full" ? "flex min-h-0 flex-1 flex-col" : "hidden"}>
         <div className="rounded-xl bg-red-950/40 p-3 text-sm text-red-100 ring-1 ring-red-900">
           ⚠️ Hier gibt es <b>alle Spoiler</b> bis zum aktuellen Manga- und Anime-Stand.
-          Die KI sucht bei Bedarf im Web. Fan-Theorien werden extra gekennzeichnet.
+          Die KI schlägt bei Bedarf im aktuellen One Piece Wiki nach. Fan-Theorien werden extra gekennzeichnet.
         </div>
         <Chat
           id="full"
