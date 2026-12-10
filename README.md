@@ -3,8 +3,8 @@
 Website zum Chatten mit einer KI über One Piece – mit drei Tabs:
 
 1. **🛡️ Spoilerfrei** – du gibst deine aktuelle Anime-Folge oder dein Manga-Kapitel ein, und die KI antwortet nur mit dem Wissen bis dahin.
-3. **🗺️ Karte** – selbst gezeichnete Weltkarte mit der Route der Strohhüte, wahlweise bis zur eigenen Folge begrenzt. Klick auf eine Insel zeigt eine kurze oder ausführliche Zusammenfassung.
 2. **🌊 Alles (mit Spoilern)** – Chat mit allen Infos aus Manga und Anime bis zum aktuellen Stand (die KI schlägt dafür im aktuellen [One Piece Wiki](https://onepiece.fandom.com) nach). Fan-Theorien werden als solche gekennzeichnet.
+3. **🗺️ Karte** – selbst gezeichnete Weltkarte mit der Route der Strohhüte, wahlweise bis zur eigenen Folge begrenzt. Klick auf eine Insel zeigt eine kurze oder ausführliche Zusammenfassung.
 
 Die KI ist **Google Gemini** über das kostenlose Kontingent der Gemini API.
 
