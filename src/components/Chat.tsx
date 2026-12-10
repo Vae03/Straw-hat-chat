@@ -136,6 +136,7 @@ export default function Chat({
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          maxLength={2000}
           placeholder={disabled ? "Bitte zuerst deine Folge eingeben" : placeholder}
           disabled={disabled}
           className="flex-1 rounded-xl bg-slate-900 px-4 py-3 text-slate-100 ring-1 ring-sky-800 outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-amber-400 disabled:opacity-50"
@@ -168,6 +169,9 @@ export default function Chat({
           </button>
         )}
       </form>
+      <p className="mt-1 text-center text-[11px] text-slate-500">
+        Deine Eingaben werden zur Beantwortung an Google Gemini gesendet – bitte keine persönlichen Daten eingeben.
+      </p>
     </div>
   );
 }

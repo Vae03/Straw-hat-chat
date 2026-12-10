@@ -1,4 +1,5 @@
 import { rejectBots } from "@/lib/bot";
+import { badRequest, chatSchema, readJson, sanitizeMessages } from "@/lib/validate";
 import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
@@ -40,12 +41,6 @@ export const maxDuration = 60;
 // Gratis-Modell: Flash Lite hat im Free-Tier 500 Anfragen/Tag (Flash nur 20). Per GEMINI_MODEL änderbar.
 const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
-type Body = {
-  messages: UIMessage[];
-  mode: "spoilerfree" | "full";
-  medium?: Medium;
-  progress?: number;
-};
 
 async function spoilerFreeInstructions(medium: Medium, progress: number) {
   const unit = medium === "anime" ? "Anime-Folge" : "Manga-Kapitel";
@@ -100,8 +95,20 @@ export async function POST(req: Request) {
   const blocked = await rejectBots();
   if (blocked) return blocked;
 
-  const { messages, mode, medium = "anime", progress = 1 }: Body =
-    await req.json();
+  const json = await readJson(req);
+  if (json instanceof Response) return json;
+  const parsed = chatSchema.safeParse(json);
+  if (!parsed.success) return badRequest("Ungültige Anfrage.");
+  const { mode, medium, progress } = parsed.data;
+  const clean = sanitizeMessages(parsed.data.messages);
+  if ("error" in clean) return badRequest(clean.error ?? "Ungültige Anfrage.");
+  let messages: UIMessage[];
+  try {
+    messages = clean.messages;
+    await convertToModelMessages(messages);
+  } catch {
+    return badRequest("Ungültiger Nachrichtenverlauf.");
+  }
 
   const isFull = mode === "full";
 
@@ -115,6 +122,7 @@ export async function POST(req: Request) {
     // (Google-Suche ist im Gemini-Gratis-Kontingent nicht enthalten.)
     tools: isFull ? wikiTools : undefined,
     stopWhen: isStepCount(4), // max. 3 Wiki-Runden + Antwort (spart Gratis-Kontingent)
+    maxOutputTokens: 2500,
   });
 
   return createUIMessageStreamResponse({

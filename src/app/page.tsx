@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Chat from "@/components/Chat";
+import Feedback from "@/components/Feedback";
 import IslandPanel from "@/components/IslandPanel";
 import WorldMap from "@/components/WorldMap";
 import { findArc, type Medium } from "@/lib/arcs";
@@ -185,6 +187,21 @@ export default function Home() {
           )}
         </section>
       )}
+
+      <footer className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-400">
+        <Feedback
+          context={
+            tab === "map"
+              ? `Karte${mapLimited && validProgress ? ` (bis ${unit} ${validProgress})` : " (ohne Begrenzung)"}${selectedIsland ? `, Insel: ${selectedIsland}` : ""}`
+              : tab === "full"
+                ? "Chat: Alles"
+                : `Chat: Spoilerfrei${validProgress ? ` (${unit} ${validProgress})` : ""}`
+          }
+        />
+        <Link href="/impressum" className="hover:text-slate-200">Impressum</Link>
+        <Link href="/datenschutz" className="hover:text-slate-200">Datenschutz</Link>
+        <span>Inoffizielles Fan-Projekt · KI-Antworten können Fehler enthalten</span>
+      </footer>
     </main>
   );
 }

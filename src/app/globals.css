@@ -26,3 +26,9 @@ body {
 .prose-chat a { color: #7dd3fc; text-decoration: underline; }
 .prose-chat blockquote { border-left: 3px solid #f59e0b; padding-left: 0.7em; color: #cbd5e1; }
 .prose-chat code { background: #0f172a; padding: 0.1em 0.3em; border-radius: 4px; }
+
+/* Rechtliche Seiten */
+.legal h2 { font-size: 1.15rem; font-weight: 700; color: #fde68a; margin-top: 1.6rem; }
+.legal ul { list-style: disc; padding-left: 1.3em; }
+.legal li { margin: 0.25em 0; }
+.legal a { color: #7dd3fc; text-decoration: underline; }
