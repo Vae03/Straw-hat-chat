@@ -1,11 +1,18 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist_Mono, Nunito, Pirata_One } from "next/font/google";
+import OceanScene from "@/components/OceanScene";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const body = Nunito({
+  variable: "--font-body",
+  subsets: ["latin"],
+});
+
+const pirate = Pirata_One({
+  variable: "--font-pirate",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -15,17 +22,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "One-Piece Chat",
-  description: "Chatte mit einer KI über One Piece – spoilerfrei oder mit allem.",
+  title: "One-Piece Chat – Kurs auf die Grand Line",
+  description: "Chatte mit einer KI über One Piece – spoilerfrei oder mit allem. Mit illustrierter Weltkarte.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#071a33",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="de"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${body.variable} ${pirate.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <OceanScene />
         {children}
         {/* Vercel Web Analytics + Speed Insights (im Hobby-Plan kostenlos) */}
         <Analytics />

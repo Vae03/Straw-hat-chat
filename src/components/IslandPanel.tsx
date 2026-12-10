@@ -13,6 +13,16 @@ type Props = {
   onClose: () => void;
 };
 
+/** Himmel je nach Meer. */
+const SKY: Record<string, string> = {
+  "East Blue": "from-sky-300 via-sky-500 to-[#0b3a5c]",
+  Paradise: "from-cyan-300 via-sky-600 to-[#0b3a5c]",
+  "Calm Belt": "from-teal-200 via-teal-600 to-[#06303f]",
+  "Red Line": "from-orange-300 via-rose-500 to-[#3b0d1a]",
+  "Neue Welt": "from-indigo-400 via-violet-700 to-[#120a33]",
+  Himmel: "from-white via-sky-200 to-sky-500",
+};
+
 // Fertige Zusammenfassungen im Browser merken, damit Umschalten kein Kontingent kostet.
 const clientCache = new Map<string, string>();
 
@@ -80,20 +90,44 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
   }, [key, islandId, medium, limit, length]);
 
   return (
-    <aside className="flex min-h-[45dvh] flex-1 flex-col rounded-xl md:min-h-0 md:flex-none bg-slate-900/95 ring-1 ring-sky-800 md:max-h-none md:w-[380px]">
-      <div className="relative h-32 shrink-0 overflow-hidden rounded-t-xl bg-gradient-to-b from-sky-400 via-sky-600 to-[#0b3a5c]">
+    <aside className="panel float-in flex min-h-[45dvh] flex-1 flex-col overflow-hidden rounded-2xl md:min-h-0 md:max-h-none md:w-[400px] md:flex-none">
+      <div className={"relative h-40 shrink-0 overflow-hidden bg-gradient-to-b " + (SKY[island.sea] ?? SKY.Paradise)}>
         <svg viewBox="-60 -48 120 64" className="h-full w-full" aria-hidden="true">
-          <circle cx={42} cy={-34} r={7} fill="#fde68a" opacity="0.9" />
-          <path d="M-60 6 Q -45 2 -30 6 T 0 6 T 30 6 T 60 6 V 16 H -60 Z" fill="#0e4c74" opacity="0.6" />
-          <IslandArt id={island.id} scale={1.15} />
+          <circle cx={42} cy={-34} r={9} fill="#fef3c7" opacity="0.5" />
+          <circle cx={42} cy={-34} r={6} fill="#fde68a" />
+          <g opacity="0.8">
+            <animateTransform attributeName="transform" type="translate" values="-80 0;80 0" dur="40s" repeatCount="indefinite" />
+            <ellipse cx="-20" cy="-36" rx="12" ry="3" fill="#fff" />
+            <ellipse cx="-15" cy="-38" rx="6" ry="3.5" fill="#fff" />
+          </g>
+          <path d="M -40 -28 q 2 -2 4 0 q 2 -2 4 0" fill="none" stroke="#1e293b" strokeWidth="0.6">
+            <animateTransform attributeName="transform" type="translate" values="0 0;30 -4;60 0" dur="12s" repeatCount="indefinite" />
+          </path>
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 0;-8 0;0 0" dur="6s" repeatCount="indefinite" />
+            <path d="M-70 7 Q -55 3 -40 7 T -10 7 T 20 7 T 50 7 T 80 7 V 20 H -70 Z" fill="#0e4c74" opacity="0.65" />
+          </g>
+          <IslandArt id={island.id} scale={1.2} />
+          <g>
+            <animateTransform attributeName="transform" type="translate" values="0 0;8 0;0 0" dur="5s" repeatCount="indefinite" />
+            <path d="M-70 12 Q -55 9 -40 12 T -10 12 T 20 12 T 50 12 T 80 12 V 20 H -70 Z" fill="#0b3a5c" opacity="0.8" />
+          </g>
         </svg>
+        <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#071a33] to-transparent" />
+        <button
+          onClick={onClose}
+          className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-xl text-white backdrop-blur hover:bg-black/60"
+          aria-label="Schließen"
+        >
+          ×
+        </button>
       </div>
-      <div className="flex items-start justify-between gap-2 border-b border-slate-700 p-3">
-        <div>
-          <h2 className="text-lg font-bold text-amber-300">{island.name}</h2>
-          <p className="text-xs text-sky-200/70">
-            {island.sea}
-            {current && <span className="ml-2 rounded bg-amber-400/20 px-1.5 py-0.5 text-amber-300">du bist hier</span>}
+      <div className="-mt-6 px-4 pb-3">
+        <div className="relative">
+          <h2 className="font-pirate text-3xl leading-tight text-amber-200 drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">{island.name}</h2>
+          <p className="mt-1 flex flex-wrap gap-1.5 text-xs">
+            <span className="rounded-full bg-white/10 px-2 py-0.5 font-bold text-sky-100">🌊 {island.sea}</span>
+            {current && <span className="animate-pulse rounded-full bg-amber-300 px-2 py-0.5 font-black text-amber-950">⛵ Du bist hier</span>}
           </p>
           <ul className="mt-1 space-y-0.5 text-xs text-slate-300">
             {visits.map((v) => (
@@ -103,37 +137,46 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
             ))}
           </ul>
         </div>
-        <button onClick={onClose} className="rounded px-2 text-xl text-slate-400 hover:text-slate-100" aria-label="Schließen">
-          ×
-        </button>
       </div>
 
-      <div className="flex gap-1 p-2">
+      <div className="mx-3 mb-2 grid grid-cols-2 gap-1 rounded-2xl bg-black/25 p-1">
         {(["short", "long"] as const).map((l) => (
           <button
             key={l}
             onClick={() => setLength(l)}
             className={
-              "flex-1 rounded-lg px-2 py-1.5 text-sm font-semibold " +
-              (length === l ? "bg-amber-400 text-slate-900" : "bg-slate-800 text-sky-100 hover:bg-slate-700")
+              "rounded-xl px-2 py-1.5 text-center transition " +
+              (length === l ? "brass-btn" : "text-sky-100 hover:bg-white/10")
             }
           >
-            {l === "short" ? "Kurz (≤ 20 Sätze)" : "Ausführlich"}
+            <span className="block text-sm font-extrabold">{l === "short" ? "⚡ Kurz & knackig" : "📜 Ausführlich"}</span>
+            <span className={"block text-[10px] " + (length === l ? "text-amber-900/80" : "text-sky-200/50")}>
+              {l === "short" ? "das Wichtigste auf einen Blick" : "alles im Detail, mit Kapiteln"}
+            </span>
           </button>
         ))}
       </div>
 
-      <div className="prose-chat min-h-0 flex-1 overflow-y-auto px-3 pb-3 text-sm text-slate-100">
+      <div className="prose-chat min-h-0 flex-1 overflow-y-auto px-4 pb-4 text-sm text-slate-100">
         {loading && !text && (
-          <p className="text-sky-200/70">
-            📖 Lese die {units}-Zusammenfassungen im Wiki und fasse zusammen …
-            {length === "long" && " (ausführlich dauert etwas länger)"}
-          </p>
+          <div className="space-y-2 py-2">
+            <p className="text-sky-200/80">
+              <span className="typing mr-1 font-black text-amber-300">
+                <span>•</span>
+                <span>•</span>
+                <span>•</span>
+              </span>
+              Blättere im Logbuch der {units} …{length === "long" && " (ausführlich dauert etwas länger)"}
+            </p>
+            {[92, 78, 85, 60].map((w) => (
+              <div key={w} className="h-3 animate-pulse rounded bg-white/10" style={{ width: `${w}%` }} />
+            ))}
+          </div>
         )}
         {error && <p className="text-red-300">{error}</p>}
         {text && <ReactMarkdown>{text}</ReactMarkdown>}
         {limit !== null && !loading && text && (
-          <p className="mt-3 text-xs text-sky-200/50">Nur bis {unit} {limit} – ohne Spoiler danach.</p>
+          <p className="mt-3 rounded-lg bg-emerald-500/10 px-2 py-1 text-xs text-emerald-200/80">🛡️ Nur bis {unit} {limit} – ohne Spoiler danach.</p>
         )}
       </div>
     </aside>

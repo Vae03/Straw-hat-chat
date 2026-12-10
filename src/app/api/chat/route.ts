@@ -42,8 +42,15 @@ const memoryTool = {
   merken: tool({
     description:
       "Merkt sich dauerhaft eine kurze Info über den Nutzer, z. B. Name/Spitzname, Lieblingsfigur, Lieblingsarc, wie er One Piece schaut (Anime/Manga) oder was er mag. Nur benutzen, wenn der Nutzer etwas Persönliches über seine Vorlieben erzählt, das in späteren Chats nützlich ist. Keine Handlungsdetails, keine sensiblen Daten (Adresse, Telefonnummer, E-Mail, Gesundheit …). Fakt kurz in der dritten Person formulieren, z. B. 'Lieblingsfigur ist Zorro'.",
-    inputSchema: z.object({ fakt: z.string().max(150) }),
-    execute: async ({ fakt }) => ({ gemerkt: fakt }),
+    inputSchema: z.object({
+      fakt: z.string().max(150),
+      ersetzt: z
+        .string()
+        .max(150)
+        .optional()
+        .describe("Nur bei Korrekturen: der alte, falsche Fakt aus dem Gedächtnis (wortgleich), der durch 'fakt' ersetzt wird."),
+    }),
+    execute: async ({ fakt, ersetzt }) => ({ gemerkt: fakt, ...(ersetzt ? { ersetzt } : {}) }),
   }),
 };
 
@@ -53,11 +60,20 @@ const TONE = `TON & STIL:
 - Gern mal ein passendes Emoji (🏴‍☠️ 🍖 ⚓ 😄 🔥), aber sparsam.
 - Zeig Begeisterung für die Story, mach ab und zu einen kleinen Witz oder eine Anspielung – aber nie auf Kosten der Spoiler-Regeln.
 - Eher kurz und knackig antworten. Wenn der Nutzer mehr wissen will, gern ausführlich, dann mit Absätzen oder kurzen Listen.
-- Wenn es passt, ende mit einer lockeren Rückfrage, damit das Gespräch weiterläuft.`;
+- Wenn es passt, ende mit einer lockeren Rückfrage, damit das Gespräch weiterläuft.
+
+TIPPFEHLER & NAMEN:
+- Der Nutzer tippt oft schnell, mit Tippfehlern, ohne Großschreibung oder mit falsch geschriebenen Namen. Denk mit und finde heraus, was gemeint ist – frag nicht nach, wenn es eindeutig ist.
+- Prüfe JEDEN Namen (Figuren, Orte, Teufelsfrüchte, Attacken, Banden): Gibt es ihn in One Piece wirklich genau so? Wenn nicht, nimm den ähnlichsten echten Namen (z. B. "Kuzaru" → Kizaru, "Zorro"/"Zoro" → Zorro, "Shanx" → Shanks, "Whitebaerd" → Whitebeard, "Doflamigo" → Doflamingo, "Luffi" → Ruffy).
+- Korrigier den Namen locker und ohne Belehrung, z. B. "Ah, du meinst bestimmt Kizaru! 😄 Gute Wahl …". Tu nie so, als gäbe es eine Figur, die es nicht gibt.
+- Nur wenn du wirklich nicht zuordnen kannst, was gemeint ist, frag kurz nach.
+- Beim Tool "merken" immer den korrekten, echten Namen speichern (also "Lieblingsfigur ist Kizaru", nicht den Tippfehler).`;
 
 function memoryBlock(memory: string[]) {
   const base = `GEDÄCHTNIS:
-- Du kannst dir mit dem Tool "merken" Dinge über den Nutzer dauerhaft merken (Name, Lieblingsfigur, Vorlieben …). Mach das unauffällig nebenbei, wenn er so etwas erzählt, und antworte trotzdem ganz normal. Merk dir nichts doppelt.`;
+- Du kannst dir mit dem Tool "merken" Dinge über den Nutzer dauerhaft merken (Name, Lieblingsfigur, Vorlieben …). Mach das unauffällig nebenbei, wenn er so etwas erzählt, und antworte trotzdem ganz normal. Merk dir nichts doppelt.
+- WICHTIG: Sobald der Nutzer etwas über sich verrät (z. B. "mein Lieblingscharakter ist …", "ich heiße …", "ich schau nur den Anime", "mein Lieblingsarc ist …"), rufst du IMMER zuerst "merken" auf – mit dem korrigierten, echten Namen – und antwortest danach.
+- KORREKTUREN: Wenn der Nutzer etwas korrigiert oder sich etwas ändert (z. B. "ich meinte Kizaru, nicht Kuzaru", "meine Lieblingsfigur ist jetzt Law"), und im Gedächtnis steht noch der alte Stand, rufst du "merken" mit dem neuen Fakt UND "ersetzt" = dem alten Eintrag wortgleich auf. So bleibt nichts Falsches oder Doppeltes stehen.`;
   if (memory.length === 0) return base;
   return `${base}
 - Das weißt du schon über den Nutzer aus früheren Chats (nutze es natürlich, z. B. sprich ihn mit Namen an, aber zähl es nicht ständig auf):

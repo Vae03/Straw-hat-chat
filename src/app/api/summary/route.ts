@@ -76,7 +76,7 @@ export async function POST(req: Request) {
 
   const style =
     length === "short"
-      ? "Schreib eine knappe Zusammenfassung in Fließtext: höchstens 20 Sätze, nur die wichtigsten Ereignisse."
+      ? "Schreib eine knappe, lebendige Zusammenfassung in Fließtext (höchstens 20 Sätze, aber nenne diese Zahl nicht): nur die wichtigsten Ereignisse, gern in 2–3 kurzen Absätzen. Hebe die wichtigsten Namen **fett** hervor."
       : `Schreib eine ausführliche Zusammenfassung für jemanden, der Folgen übersprungen hat, aber trotzdem alles wissen will.
 Gliedere sie mit Zwischenüberschriften (### …) nach Handlungsabschnitten und gib bei jedem Abschnitt in Klammern die ungefähren ${unit === "Folge" ? "Folgen" : "Kapitel"} an.
 Nenne alle wichtigen Ereignisse, Kämpfe (wer gegen wen, wie es ausgeht), Enthüllungen, neue Figuren und was am Ende des Abschnitts der Stand ist.`;

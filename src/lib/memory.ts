@@ -51,6 +51,38 @@ export function remember(fact: string) {
   write([...list, f]);
 }
 
+/** Wörter für den unscharfen Vergleich. */
+const words = (s: string) => new Set(s.toLowerCase().match(/[a-zäöüß0-9]+/g) ?? []);
+
+/**
+ * Ersetzt einen alten Fakt durch einen neuen (z. B. Korrektur "Kuzaru" → "Kizaru").
+ * Trifft der alte Text nicht exakt, wird der ähnlichste Eintrag genommen (mind. die Hälfte gleicher Wörter).
+ */
+export function replaceFact(old: string, fact: string) {
+  const list = read();
+  let idx = list.findIndex((x) => x.toLowerCase() === old.trim().toLowerCase());
+  if (idx < 0) {
+    const ow = words(old);
+    let best = 0;
+    list.forEach((x, i) => {
+      const xw = words(x);
+      const same = [...ow].filter((w) => xw.has(w)).length;
+      const score = same / Math.max(ow.size, xw.size, 1);
+      if (score > best) {
+        best = score;
+        idx = i;
+      }
+    });
+    if (best < 0.5) idx = -1;
+  }
+  const f = fact.trim().slice(0, 150);
+  const rest = idx >= 0 ? list.filter((_, i) => i !== idx) : list;
+  if (!f || rest.some((x) => x.toLowerCase() === f.toLowerCase())) return write(rest);
+  if (idx >= 0) rest.splice(idx, 0, f);
+  else rest.push(f);
+  write(rest);
+}
+
 export function forget(fact: string) {
   write(read().filter((x) => x !== fact));
 }

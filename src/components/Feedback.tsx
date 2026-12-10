@@ -162,7 +162,7 @@ export default function Feedback({ context }: { context: string }) {
           setOpen(true);
           if (unread > 0) openMine();
         }}
-        className="relative text-sky-300 hover:text-sky-200"
+        className="relative rounded-full bg-white/10 px-3 py-1 font-bold text-amber-100 ring-1 ring-white/15 transition hover:bg-white/20"
       >
         💬 Feedback
         {unread > 0 && (
@@ -173,11 +173,11 @@ export default function Feedback({ context }: { context: string }) {
       <dialog
         ref={dialogRef}
         onClose={close}
-        className="m-auto w-[min(92vw,520px)] rounded-2xl bg-slate-900 p-0 text-slate-100 ring-1 ring-sky-800 backdrop:bg-black/60"
+        className="m-auto w-[min(92vw,520px)] rounded-2xl bg-slate-900 p-0 text-slate-100 ring-1 ring-amber-300/30 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
       >
         <div className="p-5">
           <div className="mb-3 flex items-start justify-between">
-            <h2 className="text-xl font-bold text-amber-300">Feedback</h2>
+            <h2 className="font-pirate text-3xl text-amber-300">Flaschenpost 🍾</h2>
             <button onClick={close} className="text-2xl leading-none text-slate-400 hover:text-white" aria-label="Schließen">
               ×
             </button>

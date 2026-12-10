@@ -3,6 +3,7 @@
 import { TransformComponent, TransformWrapper } from "react-zoom-pan-pinch";
 import type { Medium } from "@/lib/arcs";
 import IslandArt from "@/components/IslandArt";
+import MapDecor, { Corner } from "@/components/MapDecor";
 import { ISLANDS, ROUTE, islandById, isCurrent, isReached, type Island } from "@/lib/islands";
 
 type Props = {
@@ -130,7 +131,7 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
   const ship = pts.length > 0 ? pts[pts.length - 1] : null;
 
   return (
-    <div className="relative min-h-[32dvh] flex-1 overflow-hidden rounded-xl bg-[#0b3a5c] ring-1 ring-sky-900 md:min-h-0">
+    <div className="relative min-h-[32dvh] flex-1 overflow-hidden rounded-2xl bg-[#0b3a5c] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-2 ring-amber-200/25 md:min-h-0">
       <TransformWrapper minScale={0.6} maxScale={6} initialScale={1} centerOnInit limitToBounds={false} wheel={{ step: WHEEL_STEP }}>
         {({ zoomIn, zoomOut, resetTransform }) => (
           <>
@@ -143,7 +144,7 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                 <button
                   key={label as string}
                   onClick={fn as () => void}
-                  className="h-8 w-8 rounded-lg bg-slate-900/90 font-bold text-amber-300 ring-1 ring-sky-800 hover:bg-slate-800"
+                  className="brass-btn h-9 w-9 rounded-full text-lg font-black"
                 >
                   {label as string}
                 </button>
@@ -195,6 +196,14 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                       <feMergeNode in="SourceGraphic" />
                     </feMerge>
                   </filter>
+                  <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stopColor="#fef9c3" stopOpacity="0.9" />
+                    <stop offset="1" stopColor="#fef9c3" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="parch" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#fbefcf" />
+                    <stop offset="1" stopColor="#e2c58c" />
+                  </linearGradient>
                   <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
                     <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#020617" floodOpacity="0.55" />
                   </filter>
@@ -254,6 +263,8 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                   <text x="850" y="26" fontSize="12" fill="#fecaca">RED LINE</text>
                 </g>
 
+                <MapDecor showSecret={limit === null} />
+
                 <Compass x={1505} y={690} />
 
                 {/* Route */}
@@ -310,7 +321,11 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
                 })}
 
                 {/* Schiff an der aktuellen Position */}
-                {ship && <Ship x={ship.x + 34} y={ship.y - 8} />}
+                {ship && (
+                  <g transform={`translate(${ship.x + 36} ${ship.y - 10}) scale(1.35) translate(${-(ship.x + 36)} ${-(ship.y - 10)})`}>
+                    <Ship x={ship.x + 36} y={ship.y - 10} />
+                  </g>
+                )}
 
                 {/* Ziehende Wolken */}
                 {CLOUDS.map((c, i) => (
@@ -324,7 +339,11 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
 
                 {/* Vignette + Rahmen */}
                 <rect width={W} height={VH} fill="url(#vignette)" style={{ pointerEvents: "none" }} />
-                <rect x="6" y="6" width={W - 12} height={VH - 12} rx="14" fill="none" stroke="#fbbf24" strokeOpacity="0.35" strokeWidth="2" strokeDasharray="2 6" style={{ pointerEvents: "none" }} />
+                <rect x="10" y="10" width={W - 20} height={VH - 20} rx="16" fill="none" stroke="#c8a46a" strokeOpacity="0.55" strokeWidth="3" strokeDasharray="6 5" style={{ pointerEvents: "none" }} />
+                <Corner x={14} y={14} rot={0} />
+                <Corner x={W - 14} y={14} rot={90} />
+                <Corner x={W - 14} y={VH - 14} rot={180} />
+                <Corner x={14} y={VH - 14} rot={270} />
               </svg>
             </TransformComponent>
           </>

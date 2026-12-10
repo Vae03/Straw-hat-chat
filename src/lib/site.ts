@@ -7,6 +7,8 @@
 export const SITE = {
   name: "One-Piece Chat",
   url: "https://one-piece-chat-peach.vercel.app",
+  /** Dauerhafte Einladung in den Discord-Server (läuft nicht ab). */
+  discord: "https://discord.gg/7WrCY7cTYN",
   owner: {
     name: "Justin Jensen",
     street: "",
