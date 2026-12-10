@@ -1,3 +1,4 @@
+import { rejectBots } from "@/lib/bot";
 import { google } from "@ai-sdk/google";
 import {
   convertToModelMessages,
@@ -96,6 +97,9 @@ const FULL_INSTRUCTIONS = `Du bist ein One-Piece-Experte mit Wissen über den ge
   - Erfinde keine Fakten. Wenn etwas unklar ist, sag das.`;
 
 export async function POST(req: Request) {
+  const blocked = await rejectBots();
+  if (blocked) return blocked;
+
   const { messages, mode, medium = "anime", progress = 1 }: Body =
     await req.json();
 

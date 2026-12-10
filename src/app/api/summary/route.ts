@@ -1,3 +1,4 @@
+import { rejectBots } from "@/lib/bot";
 import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
 import type { Medium } from "@/lib/arcs";
@@ -27,6 +28,9 @@ function sample(nums: number[], max: number) {
 }
 
 export async function POST(req: Request) {
+  const blocked = await rejectBots();
+  if (blocked) return blocked;
+
   const { islandId, medium, limit, length }: Body = await req.json();
   const island = islandById(islandId);
   if (!island) return new Response("Unbekannte Insel", { status: 400 });
