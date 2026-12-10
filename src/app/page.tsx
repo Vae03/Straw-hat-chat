@@ -2,18 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArcDropdown, ArcTrack } from "@/components/ArcPicker";
 import Chat from "@/components/Chat";
 import { DiscordButton, DiscordCard } from "@/components/DiscordPromo";
+import { DonateButton, DonateLink } from "@/components/DonateButton";
 import Feedback from "@/components/Feedback";
 import IslandPanel from "@/components/IslandPanel";
 import Logo from "@/components/Logo";
 import WorldMap from "@/components/WorldMap";
-import { ARCS, findArc, type Medium } from "@/lib/arcs";
+import { findArc, type Medium } from "@/lib/arcs";
 
 type Tab = "spoilerfree" | "full" | "map";
-
-/** Sagas in Reihenfolge – für die Reise-Leiste. */
-const SAGAS = ARCS.reduce<string[]>((acc, a) => (acc.includes(a.saga) ? acc : [...acc, a.saga]), []);
 
 const TABS: { id: Tab; icon: string; label: string; sub: string }[] = [
   { id: "spoilerfree", icon: "🛡️", label: "Spoilerfrei", sub: "bis zu deinem Stand" },
@@ -44,7 +43,6 @@ export default function Home() {
   const progress = parseInt(progressText, 10);
   const validProgress = Number.isFinite(progress) && progress > 0 ? progress : undefined;
   const arc = validProgress ? findArc(medium, validProgress) : undefined;
-  const sagaIndex = arc ? SAGAS.indexOf(arc.saga) : -1;
 
   useEffect(() => {
     if (validProgress) {
@@ -55,7 +53,7 @@ export default function Home() {
   const unit = medium === "anime" ? "Folge" : "Kapitel";
 
   const progressControl = (
-    <div className="panel float-in rounded-2xl p-3">
+    <div className="panel float-in relative z-30 rounded-2xl p-3">
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="flex items-center gap-1.5 text-sm font-bold text-amber-200">
           <span className="text-lg">🧭</span> Log Pose · ich bin bei
@@ -84,39 +82,11 @@ export default function Home() {
           aria-label={`${unit}-Nummer`}
           className="w-28 rounded-xl bg-slate-950/70 px-3 py-1.5 text-lg font-extrabold text-amber-100 ring-1 ring-amber-300/30 outline-none placeholder:text-sm placeholder:font-normal placeholder:text-slate-500 focus:ring-2 focus:ring-amber-300"
         />
-        {arc && (
-          <span className="float-in rounded-full bg-amber-300/15 px-3 py-1 text-sm font-bold text-amber-200 ring-1 ring-amber-300/40">
-            ⚓ {arc.name} <span className="font-normal text-amber-100/60">· {arc.saga}</span>
-          </span>
-        )}
+        {arc && <ArcDropdown medium={medium} current={arc} onPick={(n) => setProgressText(String(n))} />}
       </div>
 
-      {/* Reise-Leiste: Sagas als Stationen */}
-      {sagaIndex >= 0 && (
-        <div className="mt-3 hidden items-center gap-1 sm:flex" aria-label={`Saga ${sagaIndex + 1} von ${SAGAS.length}`}>
-          {SAGAS.map((s, i) => (
-            <div key={s} className="group relative flex flex-1 items-center">
-              <div
-                className={
-                  "h-1.5 flex-1 rounded-full " +
-                  (i < sagaIndex ? "bg-gradient-to-r from-amber-400 to-amber-300" : i === sagaIndex ? "bg-gradient-to-r from-amber-300 to-sky-800" : "bg-sky-900/70")
-                }
-              />
-              <span
-                className={
-                  "relative z-10 -ml-1 flex h-5 w-5 items-center justify-center rounded-full text-[10px] " +
-                  (i < sagaIndex ? "bg-amber-400 text-amber-950" : i === sagaIndex ? "bg-amber-300 ring-4 ring-amber-300/30" : "bg-sky-950 ring-1 ring-sky-800")
-                }
-              >
-                {i === sagaIndex ? "⛵" : i < sagaIndex ? "✓" : ""}
-              </span>
-              <span className="pointer-events-none absolute -top-7 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded bg-slate-950/90 px-1.5 py-0.5 text-[10px] text-amber-100 group-hover:block">
-                {s}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Arc-Leiste: aktueller Arc mittig, je 5 davor/danach */}
+      {arc && <ArcTrack medium={medium} current={arc} onPick={(n) => setProgressText(String(n))} />}
     </div>
   );
 
@@ -138,7 +108,10 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <DiscordButton />
+        <div className="flex shrink-0 items-center gap-2">
+          <DonateButton />
+          <DiscordButton />
+        </div>
       </header>
 
 
@@ -297,6 +270,7 @@ export default function Home() {
         <Link href="/datenschutz" className="hover:text-white">
           Datenschutz
         </Link>
+        <DonateLink />
         <span>Inoffizielles Fan-Projekt · KI kann Fehler machen</span>
       </footer>
     </main>

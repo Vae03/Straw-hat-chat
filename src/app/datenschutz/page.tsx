@@ -150,7 +150,19 @@ export default function Datenschutz() {
         .
       </p>
 
-      <h2>9. Deine Rechte</h2>
+      <h2>9. Links zu Discord und PayPal</h2>
+      <p>
+        Auf der Seite gibt es Links zu unserem Discord-Server und zu meiner PayPal.me-Seite für freiwillige Spenden. Beim Laden
+        dieser Seite wird dabei nichts an Discord oder PayPal übertragen – erst wenn du auf einen Link klickst, öffnet sich die
+        jeweilige Seite und es gelten deren Datenschutzbestimmungen. Wenn du spendest, verarbeitet PayPal deine Zahlungsdaten;
+        ich sehe dabei nur das, was PayPal mir bei einer Zahlung anzeigt (z. B. Name, Betrag und ggf. eine Nachricht).{" "}
+        <a href="https://www.paypal.com/de/legalhub/paypal/privacy-full" target="_blank" rel="noreferrer">
+          Datenschutzerklärung von PayPal
+        </a>
+        .
+      </p>
+
+      <h2>10. Deine Rechte</h2>
       <p>Du hast nach der DSGVO jederzeit das Recht auf:</p>
       <ul>
         <li>Auskunft über die zu dir gespeicherten Daten (Art. 15),</li>
@@ -162,13 +174,13 @@ export default function Datenschutz() {
       </ul>
       <p>Wende dich dazu einfach per E-Mail an {o.email}.</p>
 
-      <h2>10. Keine automatisierte Entscheidungsfindung</h2>
+      <h2>11. Keine automatisierte Entscheidungsfindung</h2>
       <p>
         Es findet keine automatisierte Entscheidungsfindung oder Profilbildung im Sinne von Art. 22
         DSGVO statt.
       </p>
 
-      <h2>11. Minderjährige</h2>
+      <h2>12. Minderjährige</h2>
       <p>
         Die Seite richtet sich an alle One-Piece-Fans. Bitte gib – unabhängig vom Alter – keine
         persönlichen Daten in den Chat oder das Feedback-Formular ein.

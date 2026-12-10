@@ -9,6 +9,8 @@ export const SITE = {
   url: "https://one-piece-chat-peach.vercel.app",
   /** Dauerhafte Einladung in den Discord-Server (läuft nicht ab). */
   discord: "https://discord.gg/7WrCY7cTYN",
+  /** Spenden per PayPal.me */
+  donate: "https://paypal.me/jstn1903",
   owner: {
     name: "Justin Jensen",
     street: "",
