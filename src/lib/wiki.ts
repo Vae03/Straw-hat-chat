@@ -1,6 +1,6 @@
 // Kostenloser Zugriff auf das One Piece Wiki (Fandom, MediaWiki-API, kein Key nötig).
-const API = "https://onepiece.fandom.com/api.php";
-const HEADERS = { "User-Agent": "one-piece-chat/0.1 (private Fan-Projekt)" };
+export const API = "https://onepiece.fandom.com/api.php";
+export const HEADERS = { "User-Agent": "one-piece-chat/0.1 (private Fan-Projekt)" };
 
 export const wikiUrl = (title: string) =>
   `https://onepiece.fandom.com/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;
@@ -57,7 +57,7 @@ export async function latestReleases() {
 }
 
 /** Wikitext grob in lesbaren Text umwandeln und kürzen. */
-function cleanWikitext(text: string) {
+export function cleanWikitext(text: string) {
   return text
     .replace(/<ref[^>]*\/>/g, "")
     .replace(/<ref[^>]*>[\s\S]*?<\/ref>/g, "")

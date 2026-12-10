@@ -10,6 +10,7 @@ import {
 } from "ai";
 import { z } from "zod";
 import { arcsSoFar, findArc, type Medium } from "@/lib/arcs";
+import { currentArcContext } from "@/lib/summaries";
 import { latestReleases, readWikiPage, searchWiki } from "@/lib/wiki";
 
 const wikiTools = {
@@ -35,8 +36,8 @@ const wikiTools = {
 
 export const maxDuration = 60;
 
-// Gratis-Modell aus dem Gemini-Free-Tier; per GEMINI_MODEL in .env.local änderbar.
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash";
+// Gratis-Modell: Flash Lite hat im Free-Tier 500 Anfragen/Tag (Flash nur 20). Per GEMINI_MODEL änderbar.
+const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
 type Body = {
   messages: UIMessage[];
@@ -45,19 +46,36 @@ type Body = {
   progress?: number;
 };
 
-function spoilerFreeInstructions(medium: Medium, progress: number) {
+async function spoilerFreeInstructions(medium: Medium, progress: number) {
   const unit = medium === "anime" ? "Anime-Folge" : "Manga-Kapitel";
+  const unitShort = medium === "anime" ? "Folge" : "Kapitel";
   const current = findArc(medium, progress);
-  const seen = arcsSoFar(medium, progress)
+  const previousArcs = arcsSoFar(medium, progress)
+    .filter((a) => a !== current)
     .map((a) => a.name)
     .join(", ");
+
+  const ctx = await currentArcContext(medium, progress);
+  const arcBlock =
+    ctx && ctx.summaries.length > 0
+      ? `
+WAS IM AKTUELLEN ARC "${ctx.arcName}" BISHER PASSIERT IST (${unitShort} ${ctx.arcStart}–${progress}, Kurzfassungen aus dem One Piece Wiki${ctx.thinned ? ", ältere Teile des Arcs nur stichprobenartig" : ""}):
+${ctx.summaries.map((s) => `[${unitShort} ${s.n}] ${s.text}`).join("\n")}
+
+REGELN FÜR DEN AKTUELLEN ARC (besonders wichtig):
+- Für den Arc "${ctx.arcName}" gilt NUR, was in den Kurzfassungen oben steht. Was dort nicht vorkommt, ist für den Nutzer noch nicht passiert – auch wenn du es aus deinem eigenen Wissen kennst.
+- Nenne keine Fähigkeiten, Techniken, Teufelsfrucht-Details, Kopfgelder, echten Identitäten oder Namen von Figuren, die in den Kurzfassungen (bzw. in früheren Arcs) noch nicht vorkommen. Wird eine Figur dort nur mit Decknamen genannt, benutze nur diesen Decknamen.
+- Wenn du unsicher bist, ob der Nutzer etwas schon gesehen hat, frag kurz nach (z. B. "Hast du schon gesehen, wie …?"), statt es zu erzählen.`
+      : `
+Zum aktuellen Arc liegen keine Kurzfassungen vor. Sei beim aktuellen Arc deshalb besonders vorsichtig: erzähle nur Dinge, die ganz sicher vor ${unitShort} ${progress} passieren, und frag im Zweifel nach.`;
 
   return `Du bist ein freundlicher One-Piece-Experte und Gesprächspartner. Antworte auf Deutsch.
 
 STAND DES NUTZERS: ${unit} ${progress}${current ? ` (Arc: ${current.name}, Saga: ${current.saga})` : ""}.
-Bereits gesehene/gelesene Arcs: ${seen || "keine"}.
+Vollständig abgeschlossene Arcs (darüber darfst du frei aus deinem Wissen erzählen, aber ohne Vorgriffe auf später): ${previousArcs || "keine"}.
+${arcBlock}
 
-ABSOLUT WICHTIGE SPOILER-REGELN:
+ALLGEMEINE SPOILER-REGELN:
 - Du tust so, als wüsstest du NUR, was bis einschließlich ${unit} ${progress} passiert ist. Alles danach existiert für dich nicht.
 - Verrate nichts über spätere Ereignisse, Charaktere, Teufelsfrüchte, Kopfgelder, Enthüllungen, Tode, Verwandtschaften oder Crew-Mitglieder, die erst später vorkommen.
 - Auch keine Andeutungen wie "das wirst du noch sehen", "warte ab", "das wird wichtig" oder "dazu später mehr" – solche Hinweise sind selbst Spoiler.
@@ -69,7 +87,7 @@ ABSOLUT WICHTIGE SPOILER-REGELN:
 
 const FULL_INSTRUCTIONS = `Du bist ein One-Piece-Experte mit Wissen über den gesamten Manga und Anime bis zum aktuellen Stand. Antworte auf Deutsch.
 
-- Dein eigenes Wissen hat einen Stichtag und ist für die neuesten Kapitel/Folgen veraltet. Nutze deshalb die Tools wikiSuche und wikiSeite (aktuelles One Piece Wiki), wenn es um neue Kapitel/Folgen, aktuelle Enthüllungen oder Fakten geht, bei denen du unsicher bist. Für "neuestes Kapitel/Folge" zuerst aktuellerStand aufrufen, dann die Seite lesen – nicht Nummern raten. Halte die Zahl der Tool-Aufrufe klein (meist 1–3 reichen) und schreib dann deine Antwort.
+- Dein eigenes Wissen hat einen Stichtag und ist für die neuesten Kapitel/Folgen veraltet. Nutze deshalb die Tools wikiSuche und wikiSeite (aktuelles One Piece Wiki), wenn es um neue Kapitel/Folgen, aktuelle Enthüllungen oder Fakten geht, bei denen du unsicher bist. Für "neuestes Kapitel/Folge" zuerst aktuellerStand aufrufen, dann die Seite lesen – nicht Nummern raten. Du hast höchstens 3 Tool-Runden – lies nur die 1–2 wichtigsten Seiten (mehrere Tools gleichzeitig aufrufen ist ok) und schreib dann deine Antwort.
 - Das Wiki ist auf Englisch – antworte trotzdem auf Deutsch.
 - Spoiler sind in diesem Modus ausdrücklich erlaubt.
 - Trenne IMMER klar zwischen offiziellem Kanon und Fan-Theorien:
@@ -87,12 +105,12 @@ export async function POST(req: Request) {
     model: google(MODEL),
     instructions: isFull
       ? `${FULL_INSTRUCTIONS}\n\nHeutiges Datum: ${new Date().toISOString().slice(0, 10)}.`
-      : spoilerFreeInstructions(medium, Math.max(1, Math.floor(progress))),
+      : await spoilerFreeInstructions(medium, Math.max(1, Math.floor(progress))),
     messages: await convertToModelMessages(messages),
     // Wiki nur im Voll-Modus – im spoilerfreien Modus würde es Spoiler einschleppen.
     // (Google-Suche ist im Gemini-Gratis-Kontingent nicht enthalten.)
     tools: isFull ? wikiTools : undefined,
-    stopWhen: isStepCount(8),
+    stopWhen: isStepCount(4), // max. 3 Wiki-Runden + Antwort (spart Gratis-Kontingent)
   });
 
   return createUIMessageStreamResponse({
