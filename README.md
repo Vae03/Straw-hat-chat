@@ -1,80 +1,89 @@
-# 🏴‍☠️ Straw Hat Chat
+<div align="center">
 
-**Chatte mit einer KI über One Piece – ganz ohne Spoiler oder mit allem, was es gibt.**
+<a href="https://straw-hat-chat.vercel.app"><img src="docs/banner.png" alt="Straw Hat Chat – der spoilerfreie Fan-Chat zu One Piece" width="100%"></a>
 
-👉 **Live:** https://straw-hat-chat.vercel.app
+### Du bist bei Folge 400 und willst wissen, wie stark Ruffy gerade ist –<br>ohne dass dir jemand Marineford spoilert?
 
-![Spoilerfreier Chat bei Folge 300](docs/chat-spoilerfrei.jpg)
+**Straw Hat Chat** ist eine KI, die One Piece genau bis zu **deiner** Folge kennt. Keinen Schritt weiter.
 
-## Funktionen
+<br>
 
-| Tab | Was er macht |
+[![Jetzt lossegeln](https://img.shields.io/badge/⛵_Jetzt_lossegeln-straw--hat--chat.vercel.app-f59e0b?style=for-the-badge&labelColor=0b3a5c)](https://straw-hat-chat.vercel.app)
+[![Discord](https://img.shields.io/badge/Discord-Crew_beitreten-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/7WrCY7cTYN)
+
+![Kostenlos](https://img.shields.io/badge/kostenlos-ohne_Anmeldung-22c55e?style=flat-square)
+![Sprachen](https://img.shields.io/badge/🌍_9_Sprachen-de_·_en_·_es_·_fr_·_it_·_pt_·_pl_·_tr_·_ja-0ea5e9?style=flat-square)
+![Keine Werbung](https://img.shields.io/badge/Werbung-keine-ef4444?style=flat-square)
+
+</div>
+
+<br>
+
+## 🛡️ Spoilerfrei – bis zur letzten Folge, die du gesehen hast
+
+Stell im **Log Pose** deine Anime-Folge oder dein Manga-Kapitel ein. Ab dann weiß die KI alles, was du schon kennst – Kopfgelder, Teufelsfrüchte, wer wen besiegt hat – und **nichts**, was danach kommt. Auch mitten im laufenden Arc.
+
+<p align="center"><img src="docs/chat.jpg" alt="Spoilerfreier Chat bei Folge 400" width="90%"></p>
+
+> 💬 *„Wer ist bisher der stärkste Gegner?“* · *„Welche Teufelsfrüchte kenne ich schon?“* · *„Fass mir den aktuellen Arc zusammen“*
+
+## 🌊 Alles – volle Spoiler, Theorien & Wiki-Wissen
+
+Schon durch mit allem? Im Modus **Alles** kennt die KI den kompletten Stand aus Manga und Anime, schlägt live im One Piece Wiki nach und diskutiert mit dir Fan-Theorien – klar markiert, was Theorie ist und was Kanon.
+
+## 🗺️ Seekarte – die ganze Reise auf einen Blick
+
+Eine handgezeichnete Weltkarte mit allen Inseln der Grand Line und der Neuen Welt.
+
+<p align="center"><img src="docs/karte.jpg" alt="Seekarte mit Routen und Kaiser-Gebieten" width="90%"></p>
+
+- 🧭 **16 Routen** – Ruffy, Zorro, Nami, Lysop, Sanji, Chopper, Robin, Franky, Brook, Jinbei, die Flying Lamb, die Thousand Sunny, Shanks, Whitebeard, Ace und Buggy
+- 💰 **Kopfgelder & Beinamen**, die mit deinem Stand mitwachsen
+- 👑 **Gebiete der Kaiser** zum Ein- und Ausblenden
+- 🏝️ **Klick auf eine Insel** → kurze oder ausführliche Zusammenfassung, natürlich auch spoilerfrei
+
+## ✨ Und sonst so
+
+| | |
 |---|---|
-| 🛡️ **Spoilerfrei** | Du gibst deine aktuelle **Anime-Folge** oder dein **Manga-Kapitel** ein. Die KI kennt nur, was bis dahin passiert ist – auch innerhalb des laufenden Arcs. |
-| 🌊 **Alles** | Chat mit dem kompletten Wissen aus Manga und Anime bis zum aktuellen Stand. Die KI schlägt dafür live im One Piece Wiki nach. **Fan-Theorien werden klar als solche gekennzeichnet.** |
-| 🗺️ **Karte** | Interaktive Weltkarte mit der Route der Strohhüte – bis zu deinem Stand oder ohne Begrenzung. Klick auf eine Insel für eine **kurze** (≤ 20 Sätze) oder **ausführliche** Zusammenfassung inkl. Folgenangaben. |
+| 🧠 **Gedächtnis** | Die KI merkt sich, was du ihr über dich erzählst – deine Lieblingsfigur, deine Theorien. Gespeichert nur in deinem Browser. |
+| 📱 **Als App** | Auf dem Handy „Zum Startbildschirm hinzufügen“ – fertig ist die Straw-Hat-App. |
+| 🌍 **9 Sprachen** | Die KI antwortet in deiner Sprache. |
+| 🔒 **Kein Konto, kein Tracking** | Keine Anmeldung, keine Tracking-Cookies, keine Werbung. |
 
-![Interaktive Karte](docs/karte.jpg)
+<br>
 
-### So funktioniert der Spoilerschutz
+<div align="center">
 
-1. Anhand deiner Folge/deines Kapitels wird der aktuelle Arc bestimmt (`src/lib/arcs.ts`).
-2. Abgeschlossene Arcs darf die KI frei erklären.
-3. Für den **laufenden Arc** lädt der Server die Kurzfassungen aller Folgen/Kapitel bis zu deinem Stand aus dem One Piece Wiki. Nur was dort steht, gilt als „schon passiert“.
-4. Im spoilerfreien Modus hat die KI keinen Zugriff aufs Wiki – damit keine späteren Infos hereinrutschen.
+## 🏴‍☠️ Komm an Bord
 
-> Eine KI kann sich trotzdem mal vertun. Ganz ohne Restrisiko ist das nicht.
+**[Straw Hat Chat öffnen](https://straw-hat-chat.vercel.app)** · **[Discord-Crew](https://discord.gg/7WrCY7cTYN)** · **[Spendier mir ein Fleisch 🍖](https://paypal.me/jstn1903)**
 
-## Technik
+</div>
 
-- **[Next.js](https://nextjs.org)** (App Router) + **Tailwind CSS**
-- **[AI SDK](https://ai-sdk.dev)** mit **Google Gemini** (`gemini-3.5-flash-lite`, kostenloses Kontingent)
-- **One Piece Wiki** ([onepiece.fandom.com](https://onepiece.fandom.com)) über die freie MediaWiki-API
-- **react-zoom-pan-pinch** für die Karte (Zoom, Verschieben, Touch)
-- **Vercel**: Hosting, Web Analytics, Speed Insights und **BotID** (schützt die KI-Schnittstellen vor Bots)
+<br>
 
-## Selbst starten
+<details>
+<summary><b>🛠️ Für Entwickler: selbst starten</b></summary>
 
-Voraussetzung: Node.js 22 oder neuer.
+<br>
+
+Gebaut mit **Next.js**, **Tailwind CSS**, dem **AI SDK** und **Google Gemini** (Gratis-Kontingent), gehostet auf **Vercel**.
 
 ```bash
 git clone https://github.com/Vae03/one-piece-chat.git
 cd one-piece-chat
 npm install
-cp .env.example .env.local   # dann den Key eintragen
+cp .env.example .env.local   # mindestens GOOGLE_GENERATIVE_AI_API_KEY eintragen
 npm run dev
 ```
 
-Dann http://localhost:3000 öffnen.
+Dann http://localhost:3000 öffnen. Einen kostenlosen Gemini-Key gibt es bei [Google AI Studio](https://aistudio.google.com/apikey). Alle weiteren Variablen (Discord-Bot, Feedback-Tickets, E-Mail) sind optional und in `.env.example` erklärt.
 
-| Variable | Pflicht | Beschreibung |
-|---|---|---|
-| `GOOGLE_GENERATIVE_AI_API_KEY` | ja | Kostenloser Key von [Google AI Studio](https://aistudio.google.com/apikey) |
-| `GEMINI_MODEL` | nein | Anderes Gemini-Modell (Standard: `gemini-3.5-flash-lite`) |
+**So funktioniert der Spoilerschutz:** Aus deiner Folge wird der aktuelle Arc bestimmt. Abgeschlossene Arcs darf die KI frei erklären; für den laufenden Arc lädt der Server nur die Folgen-Zusammenfassungen bis zu deinem Stand. Im spoilerfreien Modus hat die KI keinen eigenen Wiki-Zugriff, damit nichts Späteres hereinrutscht.
 
-**Auf Vercel veröffentlichen:** `vercel link`, dann `vercel env add GOOGLE_GENERATIVE_AI_API_KEY production` und `vercel deploy --prod`.
+</details>
 
-## Limits (kostenlos)
+<br>
 
-- **Gemini Free Tier:** Flash Lite erlaubt ca. 500 Anfragen pro Tag (Reset 9:00 Uhr deutscher Zeit). Eine Chat-Frage kostet 1 Anfrage, im Tab „Alles“ 2–4. Verbrauch: Google AI Studio → *Ratenbegrenzung*.
-- Insel-Zusammenfassungen werden zwischengespeichert – erneutes Anklicken kostet nichts.
-
-## Projektstruktur
-
-```
-src/
-├─ app/page.tsx              # Oberfläche mit den drei Tabs
-├─ app/api/chat/route.ts     # Chat (Spoiler-Regeln, Wiki-Tools)
-├─ app/api/summary/route.ts  # Insel-Zusammenfassungen
-├─ components/               # Chat, WorldMap (SVG-Karte), IslandPanel
-├─ lib/arcs.ts               # Arc-Grenzen (Folgen/Kapitel)
-├─ lib/islands.ts            # Inseln, Route, Folgenbereiche
-├─ lib/summaries.ts, wiki.ts # Zugriff aufs One Piece Wiki
-└─ lib/bot.ts                # BotID-Prüfung
-```
-
-## Hinweise
-
-- Inoffizielles Fan-Projekt. *One Piece* © Eiichiro Oda / Shueisha / Toei Animation. Keine Verbindung zu den Rechteinhabern.
-- Die Karte ist selbst gezeichnet und **schematisch** – die Lage der Inseln ist nicht maßstabsgetreu.
-- Inhalte stammen aus dem [One Piece Wiki](https://onepiece.fandom.com) (Lizenz CC BY-SA) und werden von einer KI zusammengefasst.
+<sub>Inoffizielles, nicht-kommerzielles Fan-Projekt. *One Piece* © Eiichiro Oda / Shueisha / Toei Animation – keine Verbindung zu den Rechteinhabern. Karte und Grafiken sind eigene Illustrationen; Inhalte stammen aus dem [One Piece Wiki](https://onepiece.fandom.com) (CC BY-SA) und werden von einer KI zusammengefasst. Eine KI kann sich irren.</sub>
