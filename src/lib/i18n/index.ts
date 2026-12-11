@@ -1,6 +1,7 @@
 "use client";
 
 // Mehrsprachigkeit: Sprache kommt aus dem Browser (beim ersten Besuch) oder der eigenen Auswahl (localStorage).
+import { track } from "@vercel/analytics";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { de, type Dict } from "./de";
 import { en } from "./en";
@@ -54,6 +55,7 @@ function subscribe(cb: () => void) {
 
 export function setLang(l: Lang) {
   localStorage.setItem(KEY, l);
+  track("Sprache gewählt", { sprache: l });
   listeners.forEach((fn) => fn());
 }
 

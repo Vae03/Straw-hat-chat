@@ -47,6 +47,17 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Alte One-Piece-Adressen dauerhaft auf den neuen Namen umleiten.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "one-piece-chat.*\\.vercel\\.app" }],
+        destination: "https://straw-hat-chat.vercel.app/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

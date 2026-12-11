@@ -4,6 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import type { UIMessage } from "ai";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { track } from "@vercel/analytics";
 import type { Medium } from "@/lib/arcs";
 import { useI18n, type T } from "@/lib/i18n";
 import { forget, forgetAll, remember, replaceFact, useMemory } from "@/lib/memory";
@@ -140,6 +141,7 @@ export default function Chat({
     setAutoRetried(false);
     setStalled(false);
     sendMessage({ text }, { body: body() });
+    track("Chat-Nachricht", { modus: mode, sprache: lang, medium });
     setInput("");
   }
 

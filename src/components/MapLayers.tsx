@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Medium } from "@/lib/arcs";
+import { track } from "@vercel/analytics";
 import { useI18n } from "@/lib/i18n";
 import {
   ROUTES,
@@ -56,7 +57,10 @@ export default function MapLayers({ medium, limit, mainRouteLen, routes, territo
   const toggle = (set: Set<string>, id: string, fn: (s: Set<string>) => void) => {
     const n = new Set(set);
     if (n.has(id)) n.delete(id);
-    else n.add(id);
+    else {
+      n.add(id);
+      track("Karten-Ebene", { ebene: id });
+    }
     fn(n);
   };
   const fmt = new Intl.NumberFormat(locale);

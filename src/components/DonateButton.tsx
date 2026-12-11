@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { useI18n } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
@@ -9,6 +10,7 @@ export function DonateButton() {
   return (
     <a
       href={SITE.donate}
+      onClick={() => track("Spenden-Klick")}
       target="_blank"
       rel="noreferrer"
       title={t("donateTitle")}
@@ -24,7 +26,8 @@ export function DonateButton() {
 export function DonateLink() {
   const { t } = useI18n();
   return (
-    <a href={SITE.donate} target="_blank" rel="noreferrer" className="font-bold text-amber-200 hover:text-amber-100">
+    <a href={SITE.donate}
+      onClick={() => track("Spenden-Klick")} target="_blank" rel="noreferrer" className="font-bold text-amber-200 hover:text-amber-100">
       {t("donateShort")}
     </a>
   );

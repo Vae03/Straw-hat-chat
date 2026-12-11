@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { track } from "@vercel/analytics";
 import IslandArt from "@/components/IslandArt";
 import type { Medium } from "@/lib/arcs";
 import { localName, useI18n } from "@/lib/i18n";
@@ -140,6 +141,7 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
             href={`https://onepiece.fandom.com/wiki/${encodeURIComponent(island.wiki.replace(/ /g, "_"))}`}
             target="_blank"
             rel="noopener noreferrer nofollow"
+            onClick={() => track("Wiki-Link", { insel: island.id })}
             title={t("wikiSpoiler")}
             className="mt-1.5 inline-block text-xs font-bold text-sky-300 underline decoration-sky-300/40 hover:text-sky-200"
           >
