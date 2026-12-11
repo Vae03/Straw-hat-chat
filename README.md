@@ -71,8 +71,8 @@ Eine handgezeichnete Weltkarte mit allen Inseln der Grand Line und der Neuen Wel
 Gebaut mit **Next.js**, **Tailwind CSS**, dem **AI SDK** und **Google Gemini** (Gratis-Kontingent), gehostet auf **Vercel**.
 
 ```bash
-git clone https://github.com/Vae03/one-piece-chat.git
-cd one-piece-chat
+git clone https://github.com/Vae03/Straw-hat-chat.git
+cd Straw-hat-chat
 npm install
 cp .env.example .env.local   # mindestens GOOGLE_GENERATIVE_AI_API_KEY eintragen
 npm run dev
