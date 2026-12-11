@@ -10,6 +10,7 @@ import Feedback from "@/components/Feedback";
 import IslandPanel from "@/components/IslandPanel";
 import LanguagePicker from "@/components/LanguagePicker";
 import Logo from "@/components/Logo";
+import { SITE } from "@/lib/site";
 import WorldMap from "@/components/WorldMap";
 import { findArc, type Medium } from "@/lib/arcs";
 import { localName, useI18n } from "@/lib/i18n";
@@ -106,7 +107,7 @@ export default function Home() {
           <Logo className="h-10 w-10 shrink-0 drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)] sm:h-14 sm:w-14" />
           <div className="min-w-0">
             <h1 className="font-pirate bg-gradient-to-b from-amber-100 via-amber-300 to-amber-500 bg-clip-text text-[1.7rem] leading-none whitespace-nowrap text-transparent drop-shadow-[0_3px_0_rgba(60,30,0,0.7)] sm:text-4xl">
-              One-Piece Chat
+              {SITE.name}
             </h1>
             <p className="truncate text-xs font-semibold text-sky-100/80 sm:text-sm">
               {arc ? <>{t("course")} <b className="text-amber-200">{localName(arc.name, lang)}</b> · {t("fullSpeed")}</> : t("subtitle")}

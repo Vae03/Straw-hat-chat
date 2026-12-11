@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Impressum – One-Piece Chat", robots: { index: false } };
+export const metadata: Metadata = { title: "Impressum – Straw Hat Chat", robots: { index: false } };
 
 export default function Impressum() {
   const o = SITE.owner;
@@ -34,7 +34,7 @@ export default function Impressum() {
 
       <h2>Art des Angebots</h2>
       <p>
-        Der One-Piece Chat ist ein privates, nicht-kommerzielles Fan-Projekt. Es gibt keine Werbung,
+        Der Straw Hat Chat ist ein privates, nicht-kommerzielles Fan-Projekt. Es gibt keine Werbung,
         keine Bezahlfunktionen und keine Gewinnerzielungsabsicht.
       </p>
 

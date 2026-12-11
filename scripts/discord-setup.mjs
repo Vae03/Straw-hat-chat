@@ -5,7 +5,7 @@ import { createInterface } from "node:readline";
 import sharp from "sharp";
 
 const API = "https://discord.com/api/v10";
-const SITE = "https://one-piece-chat-peach.vercel.app";
+const SITE = "https://straw-hat-chat.vercel.app";
 const GITHUB = "https://github.com/Vae03/one-piece-chat";
 const GUILD_NAME = "Server von Jstn";
 const NEW_NAME = "Jstn's Grand Line";
@@ -117,7 +117,7 @@ const welcome = {
       title: "🏴‍☠️ Willkommen auf Jstn's Grand Line!",
       color: COLORS.gold,
       description:
-        "Ahoi, Pirat! Das hier ist der Heimathafen für meine Projekte – angefangen mit dem **One-Piece Chat**: " +
+        "Ahoi, Pirat! Das hier ist der Heimathafen für meine Projekte – angefangen mit dem **Straw Hat Chat**: " +
         "spoilerfrei mit einer KI über One Piece quatschen, mit Weltkarte und Insel-Zusammenfassungen.\n\n" +
         "**So geht's los:**\n" +
         "1️⃣ Lies kurz die <#RULES>\n" +
@@ -131,7 +131,7 @@ const welcome = {
     {
       type: 1,
       components: [
-        { type: 2, style: 5, label: "One-Piece Chat öffnen", emoji: { name: "🌊" }, url: SITE },
+        { type: 2, style: 5, label: "Straw Hat Chat öffnen", emoji: { name: "🌊" }, url: SITE },
         { type: 2, style: 5, label: "Quellcode", emoji: { name: "💻" }, url: GITHUB },
       ],
     },
@@ -148,7 +148,7 @@ const rules = {
         "**2. Spoiler markieren** – Neues aus Manga/Anime nur mit ||Spoiler-Tags|| oder im passenden Kanal. Nicht jeder ist auf dem gleichen Stand!",
         "**3. Kein Spam & keine Werbung** – Keine Fremd-Einladungen, keine Massen-Pings, keine Eigenwerbung ohne Absprache.",
         "**4. Passende Kanäle** – Bugs in <#BUGS>, Ideen in <#IDEAS>, Smalltalk in <#GENERAL>.",
-        "**5. Keine NSFW-/illegalen Inhalte** – Auch keine Raubkopie-Links zu Manga/Anime.",
+        "**5. Keine NSFW-/illegalen Inhalte** – Keine Raubkopie-Links, Scans oder Leaks von Manga/Anime und keine offiziellen Bilder als Emojis/Sticker.",
         "**6. Datenschutz** – Keine persönlichen Daten von dir oder anderen posten.",
         "**7. Discord-Regeln gelten** – [Community-Richtlinien](https://discord.com/guidelines) & [Nutzungsbedingungen](https://discord.com/terms).",
         "",
@@ -166,7 +166,7 @@ const projects = {
       description: "Alle Projekte auf einen Blick. Neue Projekte bekommen hier ihren eigenen Eintrag und eine eigene Kategorie.",
       fields: [
         {
-          name: "🍖 One-Piece Chat  ·  🟢 Live",
+          name: "🍖 Straw Hat Chat  ·  🟢 Live",
           value:
             "KI-Chat über One Piece – **spoilerfrei** bis zu deiner Folge/deinem Kapitel oder mit allem Wissen inkl. Fan-Theorien. " +
             "Dazu eine **interaktive Weltkarte** mit Insel-Zusammenfassungen.\n" +
@@ -176,13 +176,13 @@ const projects = {
       ],
     },
   ],
-  components: [{ type: 1, components: [{ type: 2, style: 5, label: "One-Piece Chat", emoji: { name: "🌊" }, url: SITE }] }],
+  components: [{ type: 1, components: [{ type: 2, style: 5, label: "Straw Hat Chat", emoji: { name: "🌊" }, url: SITE }] }],
 };
 
 const firstUpdate = {
   embeds: [
     {
-      title: "🚀 One-Piece Chat ist live!",
+      title: "🚀 Straw Hat Chat ist live!",
       color: COLORS.green,
       url: SITE,
       description: [
@@ -250,7 +250,7 @@ async function main() {
     ["captain", { name: "👑 Captain", color: 0xfbbf24, hoist: true, permissions: bits(P.ADMIN) }],
     ["crew", { name: "⚓ Crew", color: 0x38bdf8, hoist: true, permissions: (BigInt(MEMBER) | BigInt(MOD)).toString() }],
     ["beta", { name: "🧪 Beta-Tester", color: 0xa78bfa, hoist: false, permissions: "0", mentionable: true }],
-    ["opc", { name: "🍖 One-Piece Chat", color: 0xf97316, hoist: false, permissions: "0", mentionable: true }],
+    ["opc", { name: "🍖 Straw Hat Chat", color: 0xf97316, hoist: false, permissions: "0", mentionable: true }],
     ["ping", { name: "📣 Update-Ping", color: 0x22c55e, hoist: false, permissions: "0", mentionable: true }],
     ["pirate", { name: "🏴‍☠️ Pirat", color: 0x94a3b8, hoist: true, permissions: "0" }],
   ];
@@ -295,9 +295,9 @@ async function main() {
   await make("memes", { name: "😂・memes", type: 0, parent_id: commCat.id, rate_limit_per_user: 10 });
   await make("media", { name: "🎨・fanart-und-bilder", type: 0, parent_id: commCat.id, topic: "Eigene Fanart, Screenshots, Setups" });
 
-  const opcCat = await make("catOpc", { name: "🍖 One-Piece Chat", type: 4 });
-  await make("opcUpdates", { name: "📰・opc-updates", type: 0, parent_id: opcCat.id, permission_overwrites: readOnly, topic: `Neue Features & Changelog · ${SITE}` });
-  await make("opcTalk", { name: "🗨️・opc-diskussion", type: 0, parent_id: opcCat.id, topic: `Rund um den One-Piece Chat · ${SITE}` });
+  const opcCat = await make("catOpc", { name: "🍖 Straw Hat Chat", type: 4 });
+  await make("opcUpdates", { name: "📰・chat-updates", type: 0, parent_id: opcCat.id, permission_overwrites: readOnly, topic: `Neue Features & Changelog · ${SITE}` });
+  await make("opcTalk", { name: "🗨️・chat-diskussion", type: 0, parent_id: opcCat.id, topic: `Rund um den Straw Hat Chat · ${SITE}` });
   await make("ideas", {
     name: "💡・ideen", type: 15, parent_id: opcCat.id,
     topic: "Eine Idee pro Beitrag – stimm mit 👍 ab! Bitte vorher suchen, ob es die Idee schon gibt.",
@@ -356,7 +356,7 @@ async function main() {
     rules_channel_id: ch.rules.id,
     public_updates_channel_id: ch.modlog.id,
     preferred_locale: "de",
-    description: "Heimathafen für Jstn's Projekte – One-Piece Chat & mehr 🏴‍☠️",
+    description: "Heimathafen für Jstn's Projekte – Straw Hat Chat & mehr 🏴‍☠️",
   });
   ok(`Name „${NEW_NAME}“, Icon, Sicherheit (Verifizierung „Mittel“, Medienfilter), AFK-Kanal`);
 
@@ -443,7 +443,7 @@ async function main() {
         {
           type: 0, title: "Was interessiert dich?", single_select: false, required: false, in_onboarding: true,
           options: [
-            { title: "One-Piece Chat", description: "Alles rund um das Projekt", emoji: { name: "🍖" }, role_ids: [roles.opc.id], channel_ids: [] },
+            { title: "Straw Hat Chat", description: "Alles rund um das Projekt", emoji: { name: "🍖" }, role_ids: [roles.opc.id], channel_ids: [] },
             { title: "Update-Pings", description: "Werde bei neuen Features erwähnt", emoji: { name: "📣" }, role_ids: [roles.ping.id], channel_ids: [] },
             { title: "Beta-Tester", description: "Neue Sachen vorab testen", emoji: { name: "🧪" }, role_ids: [roles.beta.id], channel_ids: [ch.beta.id] },
           ],

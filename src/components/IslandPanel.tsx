@@ -136,6 +136,16 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
               </li>
             ))}
           </ul>
+          <a
+            href={`https://onepiece.fandom.com/wiki/${encodeURIComponent(island.wiki.replace(/ /g, "_"))}`}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            title={t("wikiSpoiler")}
+            className="mt-1.5 inline-block text-xs font-bold text-sky-300 underline decoration-sky-300/40 hover:text-sky-200"
+          >
+            {t("wikiLink")} ↗
+          </a>
+          <span className="block text-[10px] text-amber-200/60">⚠️ {t("wikiSpoiler")}</span>
         </div>
       </div>
 

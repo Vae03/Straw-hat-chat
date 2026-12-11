@@ -8,7 +8,7 @@ export const MEMBER_ROLE = "🏴‍☠️ Pirat";
 
 /** Rollen, die man sich in #rollen selbst geben/nehmen darf (custom_id → Rollenname). */
 export const SELF_ROLES: Record<string, string> = {
-  opc: "🍖 One-Piece Chat",
+  opc: "🍖 Straw Hat Chat",
   ping: "📣 Update-Ping",
   beta: "🧪 Beta-Tester",
   anime: "📺 Anime-Schauer",

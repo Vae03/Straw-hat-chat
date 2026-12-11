@@ -5,8 +5,10 @@ import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from 
 import type { Medium } from "@/lib/arcs";
 import IslandArt from "@/components/IslandArt";
 import MapDecor, { Corner } from "@/components/MapDecor";
+import MapLayers from "@/components/MapLayers";
 import { localName, useI18n } from "@/lib/i18n";
 import { ISLANDS, ROUTE, islandById, isCurrent, isReached, type Island } from "@/lib/islands";
+import { PLACES, ROUTES, TERRITORIES, routeStops, territoryAreas, territoryName } from "@/lib/routes";
 
 type Props = {
   medium: Medium;
@@ -114,7 +116,7 @@ function routePoints(medium: Medium, limit: number | null) {
 }
 
 /** Leicht geschwungener Pfad zwischen den Stationen. */
-function curvePath(pts: Island[]) {
+function curvePath(pts: { x: number; y: number }[]) {
   if (pts.length === 0) return "";
   let d = `M ${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < pts.length; i++) {
@@ -134,6 +136,19 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
   const ship = pts.length > 0 ? pts[pts.length - 1] : null;
   const shipRef = useRef<SVGGElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const [routes, setRoutes] = useState<Set<string>>(() => new Set(["luffy"]));
+  const [territories, setTerritories] = useState<Set<string>>(() => new Set());
+
+  // Ausgewählte Neben-Routen (bis zum Stand) – leicht versetzt, damit sich Linien nicht verdecken.
+  const extra = ROUTES.filter((r) => r.id !== "luffy" && routes.has(r.id))
+    .map((r, i) => ({ r, pts: routeStops(r, medium, limit), off: ((i % 5) - 2) * 2.5 }))
+    .filter((x) => x.pts.length > 0);
+  const placeIds = new Set(extra.flatMap((x) => x.pts.map((p) => p.id)));
+  const areas = TERRITORIES.filter((x) => territories.has(x.id)).flatMap((x) =>
+    territoryAreas(x, medium, limit).map((a, i) => ({ ...a, key: `${x.id}-${i}`, color: x.color, label: territoryName(x, lang) })),
+  );
+  for (const a of TERRITORIES.filter((x) => territories.has(x.id))) for (const ar of a.areas) placeIds.add(ar.at);
+  const places = PLACES.filter((p) => placeIds.has(p.id) && (limit === null || p.at[medium === "anime" ? 0 : 1] <= limit));
 
   // Rahmengröße messen: die Karte füllt den Rahmen immer ganz aus (kein leerer Rand, nicht rausziehbar).
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
@@ -172,6 +187,15 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
       >
         {({ zoomIn, zoomOut, centerView }) => (
           <>
+            <MapLayers
+              medium={medium}
+              limit={limit}
+              mainRouteLen={pts.length}
+              routes={routes}
+              territories={territories}
+              onRoutes={setRoutes}
+              onTerritories={setTerritories}
+            />
             <div className="absolute top-2 right-2 z-10 flex flex-col gap-1">
               {[
                 ["+", () => zoomIn()],
@@ -304,8 +328,42 @@ export default function WorldMap({ medium, limit, selected, onSelect }: Props) {
 
                 <Compass x={1505} y={690} />
 
+                {/* Kaiser-Gebiete */}
+                {areas.map((a) => (
+                  <g key={a.key} style={{ pointerEvents: "none" }}>
+                    <circle cx={a.x} cy={a.y} r={a.r} fill={a.color} fillOpacity="0.2" stroke={a.color} strokeOpacity="0.85" strokeWidth="2.5" strokeDasharray="8 5" />
+                    <text x={a.x} y={a.y - a.r + 14} textAnchor="middle" fontSize="12" fontWeight="900" fill={a.color} stroke="#020617" strokeWidth="3" paintOrder="stroke" letterSpacing="1">
+                      👑 {a.label}
+                    </text>
+                  </g>
+                ))}
+
+                {/* Neben-Routen */}
+                {extra.map(({ r, pts: rp, off }) => (
+                  <g key={r.id} transform={`translate(${off} ${off})`} style={{ pointerEvents: "none" }}>
+                    {rp.length > 1 && (
+                      <>
+                        <path d={curvePath(rp)} fill="none" stroke="#020617" strokeOpacity="0.45" strokeWidth="5" strokeLinecap="round" />
+                        <path d={curvePath(rp)} fill="none" stroke={r.color} strokeWidth="2.4" strokeLinecap="round" strokeOpacity="0.95" />
+                      </>
+                    )}
+                    <circle cx={rp[0].x} cy={rp[0].y} r="4" fill={r.color} stroke="#020617" strokeWidth="1.5" />
+                    <circle cx={rp[rp.length - 1].x} cy={rp[rp.length - 1].y} r="6" fill={r.color} stroke="#f8fafc" strokeWidth="2" />
+                  </g>
+                ))}
+
+                {/* Orte abseits der Strohhut-Route */}
+                {places.map((p) => (
+                  <g key={p.id} style={{ pointerEvents: "none" }}>
+                    <circle cx={p.x} cy={p.y} r="5" fill="#d9bf86" stroke="#1e293b" strokeWidth="1.2" />
+                    <text x={p.x} y={p.y + 17} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#e2e8f0" stroke="#020617" strokeWidth="3" paintOrder="stroke">
+                      {p.name}
+                    </text>
+                  </g>
+                ))}
+
                 {/* Route */}
-                {pts.length > 1 && (
+                {routes.has("luffy") && pts.length > 1 && (
                   <>
                     <path d={curvePath(pts)} fill="none" stroke="#020617" strokeOpacity="0.4" strokeWidth="7" strokeLinecap="round" />
                     <path d={curvePath(pts)} fill="none" stroke="#fde68a" strokeOpacity="0.35" strokeWidth="6" filter="url(#glow)" />

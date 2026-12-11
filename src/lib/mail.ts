@@ -19,7 +19,7 @@ function smtp() {
   return transport;
 }
 
-const SITE = "https://one-piece-chat-peach.vercel.app";
+const SITE = "https://straw-hat-chat.vercel.app";
 
 /** Antwort an den Nutzer schicken (nur Text – kein HTML, damit nichts eingeschleust werden kann). */
 export async function sendReplyMail(t: Ticket, reply: string) {
@@ -29,12 +29,12 @@ export async function sendReplyMail(t: Ticket, reply: string) {
     .map((l) => `> ${l}`)
     .join("\n");
   await smtp().sendMail({
-    from: { name: "One-Piece Chat", address: process.env.GMAIL_USER! },
+    from: { name: "Straw Hat Chat", address: process.env.GMAIL_USER! },
     to: t.contact,
-    subject: `Antwort auf dein Ticket ${t.id} – One-Piece Chat`,
+    subject: `Antwort auf dein Ticket ${t.id} – Straw Hat Chat`,
     text: `Ahoi! 🏴‍☠️
 
-Danke für dein Feedback zum One-Piece Chat. Hier ist die Antwort auf dein Ticket ${t.id}:
+Danke für dein Feedback zum Straw Hat Chat. Hier ist die Antwort auf dein Ticket ${t.id}:
 
 ${reply}
 

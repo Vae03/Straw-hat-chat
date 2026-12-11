@@ -153,7 +153,7 @@ async function main() {
       description: [
         "Klick auf einen Button, um die Rolle zu bekommen – nochmal klicken nimmt sie wieder weg.",
         "",
-        "🍖 **One-Piece Chat** – du interessierst dich fürs Projekt",
+        "🍖 **Straw Hat Chat** – du interessierst dich fürs Projekt",
         "📣 **Update-Ping** – werde bei neuen Features erwähnt",
         "🧪 **Beta-Tester** – neue Sachen vorab testen (schaltet #beta-test frei)",
         "📺 **Anime-Schauer** / 📖 **Manga-Leser** – damit alle wissen, wie spoiler-sicher sie mit dir reden müssen",
@@ -161,7 +161,7 @@ async function main() {
     }],
     components: [
       { type: 1, components: [
-        { type: 2, style: 2, label: "One-Piece Chat", emoji: { name: "🍖" }, custom_id: "role:opc" },
+        { type: 2, style: 2, label: "Straw Hat Chat", emoji: { name: "🍖" }, custom_id: "role:opc" },
         { type: 2, style: 2, label: "Update-Ping", emoji: { name: "📣" }, custom_id: "role:ping" },
         { type: 2, style: 2, label: "Beta-Tester", emoji: { name: "🧪" }, custom_id: "role:beta" },
       ] },

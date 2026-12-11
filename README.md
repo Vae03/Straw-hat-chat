@@ -1,8 +1,8 @@
-# 🏴‍☠️ One-Piece Chat
+# 🏴‍☠️ Straw Hat Chat
 
 **Chatte mit einer KI über One Piece – ganz ohne Spoiler oder mit allem, was es gibt.**
 
-👉 **Live:** https://one-piece-chat-peach.vercel.app
+👉 **Live:** https://straw-hat-chat.vercel.app
 
 ![Spoilerfreier Chat bei Folge 300](docs/chat-spoilerfrei.jpg)
 

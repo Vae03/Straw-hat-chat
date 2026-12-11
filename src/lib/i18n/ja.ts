@@ -1,7 +1,7 @@
 import type { Dict } from "./de";
 
 export const ja: Dict = {
-  subtitle: "偉大なる航路（グランドライン）のAIナビゲーター 🌊",
+  subtitle: "ネタバレなしのONE PIECEファンチャット 🌊",
   course: "針路：",
   fullSpeed: "全速前進！⛵",
   tabSpoilerfree: "ネタバレなし",
@@ -91,7 +91,7 @@ export const ja: Dict = {
 
   imprint: "運営者情報",
   privacy: "プライバシー",
-  footerNote: "非公式ファンプロジェクト · AIは間違えることがあります",
+  footerNote: "非公式ファンプロジェクト · 集英社・東映アニメーションとは無関係 · AIは間違えることがあります",
   donate: "肉をおごって",
   donateTitle: "小さな寄付でプロジェクトを応援（PayPal）",
   donateShort: "🍖 応援する",
@@ -130,4 +130,16 @@ export const ja: Dict = {
   fbStatusDone: "✅ 完了",
   fbLoadFailed: "読み込みに失敗しました。",
   fbSendFailed: "送信に失敗しました。",
+  layers: "航路と縄張り",
+  layersRoutes: "航路",
+  layersTerritories: "四皇の縄張り",
+  layersCrew: "麦わらの一味",
+  layersShips: "船",
+  layersOthers: "その他の海賊",
+  layersAll: "すべて",
+  layersNone: "なし",
+  layersNoTerritories: "あなたの進行度まででは、まだ縄張りは判明していません。",
+  layersNote: "🛡️ 航路・懸賞金・縄張りはあなたの進行度までのみ表示 · 縄張りと位置は概略です",
+  wikiLink: "📖 One Piece Wikiで画像などを見る",
+  wikiSpoiler: "注意:Wikiにはあなたの進行度より先のネタバレが含まれます!",
 };

@@ -1,7 +1,7 @@
 import type { Dict } from "./de";
 
 export const tr: Dict = {
-  subtitle: "Grand Line için yapay zekâ navigatörün 🌊",
+  subtitle: "One Piece için spoilersız hayran sohbeti 🌊",
   course: "Rota:",
   fullSpeed: "tam yol ileri! ⛵",
   tabSpoilerfree: "Spoilersız",
@@ -91,7 +91,7 @@ export const tr: Dict = {
 
   imprint: "Künye",
   privacy: "Gizlilik",
-  footerNote: "Resmî olmayan hayran projesi · yapay zekâ hata yapabilir",
+  footerNote: "Resmi olmayan hayran projesi · Shueisha veya Toei ile bağlantısı yoktur · yapay zekâ hata yapabilir",
   donate: "Bana et ısmarla",
   donateTitle: "Projeyi küçük bir bağışla destekle (PayPal)",
   donateShort: "🍖 Destekle",
@@ -130,4 +130,16 @@ export const tr: Dict = {
   fbStatusDone: "✅ Tamamlandı",
   fbLoadFailed: "Yükleme başarısız.",
   fbSendFailed: "Gönderme başarısız.",
+  layers: "Rotalar ve bölgeler",
+  layersRoutes: "Rotalar",
+  layersTerritories: "İmparator bölgeleri",
+  layersCrew: "Hasır Şapka Korsanları",
+  layersShips: "Gemiler",
+  layersOthers: "Diğer korsanlar",
+  layersAll: "Tümü",
+  layersNone: "Hiçbiri",
+  layersNoTerritories: "İlerlemene kadar henüz bilinen bir bölge yok.",
+  layersNote: "🛡️ Rotalar, ödüller ve bölgeler yalnızca ilerlemene kadar · bölgeler ve konumlar şematik",
+  wikiLink: "📖 One Piece Wiki'de görseller ve fazlası",
+  wikiSpoiler: "Dikkat: Wiki, ilerlemenin ötesinde spoiler içerir!",
 };

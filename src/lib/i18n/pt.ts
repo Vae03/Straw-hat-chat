@@ -1,7 +1,7 @@
 import type { Dict } from "./de";
 
 export const pt: Dict = {
-  subtitle: "Seu navegador de IA para a Grand Line 🌊",
+  subtitle: "O chat de fãs sem spoilers sobre One Piece 🌊",
   course: "Rumo:",
   fullSpeed: "a todo vapor! ⛵",
   tabSpoilerfree: "Sem spoilers",
@@ -91,7 +91,7 @@ export const pt: Dict = {
 
   imprint: "Aviso legal",
   privacy: "Privacidade",
-  footerNote: "Projeto de fã não oficial · a IA pode errar",
+  footerNote: "Projeto de fã não oficial · sem vínculo com Shueisha ou Toei · a IA pode errar",
   donate: "Me paga uma carne",
   donateTitle: "Apoie o projeto com uma pequena doação (PayPal)",
   donateShort: "🍖 Apoiar",
@@ -130,4 +130,16 @@ export const pt: Dict = {
   fbStatusDone: "✅ Resolvido",
   fbLoadFailed: "Falha ao carregar.",
   fbSendFailed: "Falha ao enviar.",
+  layers: "Rotas e territórios",
+  layersRoutes: "Rotas",
+  layersTerritories: "Territórios dos Imperadores",
+  layersCrew: "Piratas do Chapéu de Palha",
+  layersShips: "Navios",
+  layersOthers: "Outros piratas",
+  layersAll: "Todas",
+  layersNone: "Nenhuma",
+  layersNoTerritories: "Até o seu progresso ainda não há territórios conhecidos.",
+  layersNote: "🛡️ Rotas, recompensas e territórios só até o seu progresso · territórios e posições esquemáticos",
+  wikiLink: "📖 Imagens e mais na One Piece Wiki",
+  wikiSpoiler: "Atenção: a wiki contém spoilers além do seu progresso!",
 };

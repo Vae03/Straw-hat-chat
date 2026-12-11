@@ -5,8 +5,8 @@
 // (Impressum-Service) verwendet werden.
 
 export const SITE = {
-  name: "One-Piece Chat",
-  url: "https://one-piece-chat-peach.vercel.app",
+  name: "Straw Hat Chat",
+  url: "https://straw-hat-chat.vercel.app",
   /** Dauerhafte Einladung in den Discord-Server (läuft nicht ab). */
   discord: "https://discord.gg/7WrCY7cTYN",
   /** Spenden per PayPal.me */

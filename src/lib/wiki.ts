@@ -1,6 +1,6 @@
 // Kostenloser Zugriff auf das One Piece Wiki (Fandom, MediaWiki-API, kein Key nötig).
 export const API = "https://onepiece.fandom.com/api.php";
-export const HEADERS = { "User-Agent": "one-piece-chat/0.1 (private Fan-Projekt)" };
+export const HEADERS = { "User-Agent": "straw-hat-chat/0.1 (private Fan-Projekt)" };
 
 export const wikiUrl = (title: string) =>
   `https://onepiece.fandom.com/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`;

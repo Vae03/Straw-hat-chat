@@ -1,7 +1,7 @@
 import type { Dict } from "./de";
 
 export const en: Dict = {
-  subtitle: "Your AI navigator for the Grand Line 🌊",
+  subtitle: "The spoiler-free fan chat for One Piece 🌊",
   course: "Course:",
   fullSpeed: "full speed ahead! ⛵",
   tabSpoilerfree: "Spoiler-free",
@@ -91,7 +91,7 @@ export const en: Dict = {
 
   imprint: "Legal notice",
   privacy: "Privacy",
-  footerNote: "Unofficial fan project · AI can make mistakes",
+  footerNote: "Unofficial fan project · not affiliated with Shueisha or Toei · AI can make mistakes",
   donate: "Buy me some meat",
   donateTitle: "Support the project with a small donation (PayPal)",
   donateShort: "🍖 Support",
@@ -130,4 +130,16 @@ export const en: Dict = {
   fbStatusDone: "✅ Done",
   fbLoadFailed: "Loading failed.",
   fbSendFailed: "Sending failed.",
+  layers: "Routes & territories",
+  layersRoutes: "Routes",
+  layersTerritories: "Emperor territories",
+  layersCrew: "Straw Hat Pirates",
+  layersShips: "Ships",
+  layersOthers: "Other pirates",
+  layersAll: "All",
+  layersNone: "None",
+  layersNoTerritories: "No territories are known up to your progress yet.",
+  layersNote: "🛡️ Routes, bounties and territories only up to your progress · territories and positions are schematic",
+  wikiLink: "📖 Pictures & more on the One Piece Wiki",
+  wikiSpoiler: "Warning: the wiki contains spoilers beyond your progress!",
 };

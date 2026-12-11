@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Datenschutzerklärung – One-Piece Chat", robots: { index: false } };
+export const metadata: Metadata = { title: "Datenschutzerklärung – Straw Hat Chat", robots: { index: false } };
 
 export default function Datenschutz() {
   const o = SITE.owner;

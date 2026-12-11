@@ -64,7 +64,7 @@ export function ticketMessage(t: Ticket) {
         color: STATUS[t.status].color,
         description: cut(t.message, 3500),
         fields,
-        footer: { text: "One-Piece Chat · Feedback" },
+        footer: { text: "Straw Hat Chat · Feedback" },
         timestamp: new Date(t.createdAt).toISOString(),
       },
     ],

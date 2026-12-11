@@ -1,7 +1,7 @@
 import type { Dict } from "./de";
 
 export const fr: Dict = {
-  subtitle: "Ton navigateur IA pour la Grand Line 🌊",
+  subtitle: "Le chat de fans sans spoilers sur One Piece 🌊",
   course: "Cap :",
   fullSpeed: "en avant toute ! ⛵",
   tabSpoilerfree: "Sans spoiler",
@@ -91,7 +91,7 @@ export const fr: Dict = {
 
   imprint: "Mentions légales",
   privacy: "Confidentialité",
-  footerNote: "Projet de fan non officiel · l'IA peut se tromper",
+  footerNote: "Projet de fan non officiel · sans lien avec Shueisha ni Toei · l'IA peut se tromper",
   donate: "Offre-moi de la viande",
   donateTitle: "Soutenir le projet avec un petit don (PayPal)",
   donateShort: "🍖 Soutenir",
@@ -130,4 +130,16 @@ export const fr: Dict = {
   fbStatusDone: "✅ Résolu",
   fbLoadFailed: "Échec du chargement.",
   fbSendFailed: "Échec de l'envoi.",
+  layers: "Routes & territoires",
+  layersRoutes: "Routes",
+  layersTerritories: "Territoires des Empereurs",
+  layersCrew: "Équipage du Chapeau de paille",
+  layersShips: "Navires",
+  layersOthers: "Autres pirates",
+  layersAll: "Toutes",
+  layersNone: "Aucune",
+  layersNoTerritories: "Aucun territoire n'est encore connu à ton stade.",
+  layersNote: "🛡️ Routes, primes et territoires seulement jusqu'à ton stade · territoires et positions schématiques",
+  wikiLink: "📖 Images & plus sur le One Piece Wiki",
+  wikiSpoiler: "Attention : le wiki contient des spoilers au-delà de ton stade !",
 };

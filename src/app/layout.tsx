@@ -22,8 +22,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "One-Piece Chat – Kurs auf die Grand Line",
-  description: "Chatte mit einer KI über One Piece – spoilerfrei oder mit allem. Mit illustrierter Weltkarte.",
+  title: "Straw Hat Chat – der spoilerfreie Fan-Chat zu One Piece",
+  description: "Inoffizieller Fan-Chat zu One Piece: Frag eine KI – spoilerfrei bis zu deiner Folge oder mit allem. Mit illustrierter Seekarte. Nicht verbunden mit Shueisha oder Toei Animation.",
 };
 
 export const viewport: Viewport = {

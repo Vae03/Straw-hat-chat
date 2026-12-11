@@ -1,7 +1,7 @@
 import type { Dict } from "./de";
 
 export const pl: Dict = {
-  subtitle: "Twój nawigator AI po Grand Line 🌊",
+  subtitle: "Czat fanów One Piece bez spoilerów 🌊",
   course: "Kurs:",
   fullSpeed: "cała naprzód! ⛵",
   tabSpoilerfree: "Bez spoilerów",
@@ -91,7 +91,7 @@ export const pl: Dict = {
 
   imprint: "Nota prawna",
   privacy: "Prywatność",
-  footerNote: "Nieoficjalny projekt fanowski · AI może się mylić",
+  footerNote: "Nieoficjalny projekt fanowski · niezwiązany z Shueisha ani Toei · AI może się mylić",
   donate: "Postaw mi mięso",
   donateTitle: "Wesprzyj projekt małą darowizną (PayPal)",
   donateShort: "🍖 Wesprzyj",
@@ -130,4 +130,16 @@ export const pl: Dict = {
   fbStatusDone: "✅ Załatwione",
   fbLoadFailed: "Nie udało się wczytać.",
   fbSendFailed: "Nie udało się wysłać.",
+  layers: "Trasy i terytoria",
+  layersRoutes: "Trasy",
+  layersTerritories: "Terytoria Imperatorów",
+  layersCrew: "Piraci Słomkowego Kapelusza",
+  layersShips: "Statki",
+  layersOthers: "Inni piraci",
+  layersAll: "Wszystkie",
+  layersNone: "Żadne",
+  layersNoTerritories: "Do twojego miejsca nie są jeszcze znane żadne terytoria.",
+  layersNote: "🛡️ Trasy, nagrody i terytoria tylko do twojego miejsca · terytoria i położenie schematyczne",
+  wikiLink: "📖 Obrazy i więcej na One Piece Wiki",
+  wikiSpoiler: "Uwaga: wiki zawiera spoilery wykraczające poza twoje miejsce!",
 };

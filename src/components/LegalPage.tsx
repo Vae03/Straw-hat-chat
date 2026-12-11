@@ -5,7 +5,7 @@ export default function LegalPage({ title, children }: { title: string; children
   return (
     <main className="panel mx-auto my-6 w-[min(100%-2rem,48rem)] rounded-2xl px-5 py-8 sm:px-8">
       <Link href="/" className="text-sm text-sky-300 hover:text-sky-200">
-        ← Zurück zum One-Piece Chat
+        ← Zurück zum Straw Hat Chat
       </Link>
       <h1 className="font-pirate mt-4 mb-2 text-4xl text-amber-300">{title}</h1>
       <p lang="en" className="mb-6 text-xs text-slate-400">

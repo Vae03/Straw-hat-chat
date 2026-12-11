@@ -1,7 +1,7 @@
 // Deutsche Texte – Vorlage für alle anderen Sprachen. {x} = Platzhalter.
 export const de = {
   // Kopf & Navigation
-  subtitle: "Dein KI-Navigator für die Grand Line 🌊",
+  subtitle: "Der spoilerfreie Fan-Chat zu One Piece 🌊",
   course: "Kurs:",
   fullSpeed: "volle Fahrt voraus! ⛵",
   tabSpoilerfree: "Spoilerfrei",
@@ -98,7 +98,7 @@ export const de = {
   // Fußzeile & Werbung
   imprint: "Impressum",
   privacy: "Datenschutz",
-  footerNote: "Inoffizielles Fan-Projekt · KI kann Fehler machen",
+  footerNote: "Inoffizielles Fan-Projekt · nicht verbunden mit Shueisha oder Toei · KI kann Fehler machen",
   donate: "Spendier mir ein Fleisch",
   donateTitle: "Das Projekt mit einer kleinen Spende unterstützen (PayPal)",
   donateShort: "🍖 Unterstützen",
@@ -138,6 +138,18 @@ export const de = {
   fbStatusDone: "✅ Erledigt",
   fbLoadFailed: "Laden fehlgeschlagen.",
   fbSendFailed: "Senden fehlgeschlagen.",
+  layers: "Routen & Gebiete",
+  layersRoutes: "Routen",
+  layersTerritories: "Kaiser-Gebiete",
+  layersCrew: "Strohhutbande",
+  layersShips: "Schiffe",
+  layersOthers: "Weitere Piraten",
+  layersAll: "Alle",
+  layersNone: "Keine",
+  layersNoTerritories: "Bis zu deinem Stand sind noch keine Gebiete bekannt.",
+  layersNote: "🛡️ Routen, Kopfgelder und Gebiete nur bis zu deinem Stand · Gebiete und Lage schematisch",
+  wikiLink: "📖 Bilder & mehr im One Piece Wiki",
+  wikiSpoiler: "Achtung: Das Wiki enthält Spoiler über deinen Stand hinaus!",
 } as const;
 
 export type Dict = { [K in keyof typeof de]: string };

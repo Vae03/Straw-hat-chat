@@ -1,7 +1,7 @@
 import type { Dict } from "./de";
 
 export const it: Dict = {
-  subtitle: "Il tuo navigatore IA per la Rotta Maggiore 🌊",
+  subtitle: "La chat dei fan senza spoiler su One Piece 🌊",
   course: "Rotta:",
   fullSpeed: "avanti tutta! ⛵",
   tabSpoilerfree: "Senza spoiler",
@@ -91,7 +91,7 @@ export const it: Dict = {
 
   imprint: "Note legali",
   privacy: "Privacy",
-  footerNote: "Progetto fan non ufficiale · l'IA può sbagliare",
+  footerNote: "Progetto fan non ufficiale · non affiliato a Shueisha o Toei · l'IA può sbagliare",
   donate: "Offrimi della carne",
   donateTitle: "Sostieni il progetto con una piccola donazione (PayPal)",
   donateShort: "🍖 Sostieni",
@@ -130,4 +130,16 @@ export const it: Dict = {
   fbStatusDone: "✅ Risolto",
   fbLoadFailed: "Caricamento non riuscito.",
   fbSendFailed: "Invio non riuscito.",
+  layers: "Rotte e territori",
+  layersRoutes: "Rotte",
+  layersTerritories: "Territori degli Imperatori",
+  layersCrew: "Pirati di Cappello di paglia",
+  layersShips: "Navi",
+  layersOthers: "Altri pirati",
+  layersAll: "Tutte",
+  layersNone: "Nessuna",
+  layersNoTerritories: "Fino al tuo punto non si conoscono ancora territori.",
+  layersNote: "🛡️ Rotte, taglie e territori solo fino al tuo punto · territori e posizioni schematici",
+  wikiLink: "📖 Immagini e altro sulla One Piece Wiki",
+  wikiSpoiler: "Attenzione: la wiki contiene spoiler oltre il tuo punto!",
 };
