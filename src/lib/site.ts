@@ -19,7 +19,7 @@ export const SITE = {
     email: "Justinjensen1903@gmail.com",
   },
   /** Stand der Datenschutzerklärung */
-  privacyDate: "11. Dezember 2026",
+  privacyDate: "10. Dezember 2026",
 };
 
 export const hasPlaceholders = () =>

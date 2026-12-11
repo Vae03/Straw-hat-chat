@@ -10,7 +10,6 @@ import Feedback from "@/components/Feedback";
 import IslandPanel from "@/components/IslandPanel";
 import LanguagePicker from "@/components/LanguagePicker";
 import Logo from "@/components/Logo";
-import { track } from "@vercel/analytics";
 import { SITE } from "@/lib/site";
 import WorldMap from "@/components/WorldMap";
 import { findArc, type Medium } from "@/lib/arcs";
@@ -127,10 +126,7 @@ export default function Home() {
         {TABS.map((tb) => (
           <button
             key={tb.id}
-            onClick={() => {
-              setTab(tb.id);
-              track("Tab", { tab: tb.id });
-            }}
+            onClick={() => setTab(tb.id)}
             className={
               "rounded-xl px-1 py-1.5 text-center transition sm:px-2 sm:py-2 " +
               (tab === tb.id ? "brass-btn" : "text-amber-50/90 hover:bg-black/20")
@@ -228,10 +224,7 @@ export default function Home() {
                 medium={medium}
                 limit={mapLimited ? validProgress! : null}
                 selected={selectedIsland}
-                onSelect={(id) => {
-                  setSelectedIsland(id);
-                  track("Insel geöffnet", { insel: id });
-                }}
+                onSelect={setSelectedIsland}
               />
               {selectedIsland && (
                 <IslandPanel

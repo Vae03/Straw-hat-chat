@@ -97,9 +97,7 @@ export default function Datenschutz() {
         Zur Verbesserung der Seite nutzen wir Vercel Web Analytics und Vercel Speed Insights. Dabei
         werden <b>keine Cookies</b> gesetzt und keine Daten im Browser gespeichert. Erfasst werden u. a.
         aufgerufene Seiten, Herkunftsseite, Land, Gerätetyp, Browser und Betriebssystem sowie
-        Ladezeit-Messwerte sowie einfache Nutzungsereignisse ohne Personenbezug (z. B. „Chat-Nachricht gesendet“
-        mit Modus und Sprache, geöffnete Insel, gewählte Sprache, Klick auf Discord oder Spenden-Link – nie
-        der Inhalt deiner Nachrichten). Besucher werden nur über einen täglich wechselnden, aus anonymisierten
+        Ladezeit-Messwerte. Besucher werden nur über einen täglich wechselnden, aus anonymisierten
         Merkmalen gebildeten Hash unterschieden; eine Identifizierung einzelner Personen oder eine
         seitenübergreifende Verfolgung findet nicht statt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f
         DSGVO (berechtigtes Interesse an einer anonymen Reichweiten- und Leistungsmessung).{" "}

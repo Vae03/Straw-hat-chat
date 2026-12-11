@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { track } from "@vercel/analytics";
 import { useI18n } from "@/lib/i18n";
 
 // Der Server erwartet die deutschen Werte – angezeigt wird die Übersetzung.
@@ -142,7 +141,6 @@ export default function Feedback({ context }: { context: string }) {
       const { id } = await res.json();
       writeSaved([...readSaved(), { id, seen: 0 }]);
       setStatus("done");
-      track("Feedback gesendet", { kategorie: category });
       setInfo(id);
       setMessage("");
       setContact("");

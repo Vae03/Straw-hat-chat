@@ -1,6 +1,5 @@
 "use client";
 
-import { track } from "@vercel/analytics";
 import { useI18n } from "@/lib/i18n";
 import { SITE } from "@/lib/site";
 
@@ -15,7 +14,7 @@ export function DiscordIcon({ className = "h-6 w-6" }: { className?: string }) {
   );
 }
 
-const link = { href: SITE.discord, target: "_blank", rel: "noreferrer", onClick: () => track("Discord-Klick") } as const;
+const link = { href: SITE.discord, target: "_blank", rel: "noreferrer" } as const;
 
 /** Kleiner, leuchtender Knopf für den Header. */
 export function DiscordButton() {
