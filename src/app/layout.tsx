@@ -3,6 +3,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Nunito, Pirata_One } from "next/font/google";
 import OceanScene from "@/components/OceanScene";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 const body = Nunito({
@@ -24,6 +25,19 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Straw Hat Chat – der spoilerfreie Fan-Chat zu One Piece",
   description: "Inoffizieller Fan-Chat zu One Piece: Frag eine KI – spoilerfrei bis zu deiner Folge oder mit allem. Mit illustrierter Seekarte. Nicht verbunden mit Shueisha oder Toei Animation.",
+  metadataBase: new URL(SITE.url),
+  applicationName: SITE.name,
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: "de_DE",
+    url: "/",
+    title: "Straw Hat Chat – der spoilerfreie Fan-Chat zu One Piece",
+    description: "Frag eine KI zu One Piece – spoilerfrei bis zu deiner Folge. Mit Seekarte, Routen und 9 Sprachen.",
+  },
+  twitter: { card: "summary_large_image" },
+  appleWebApp: { capable: true, title: "Straw Hat", statusBarStyle: "black-translucent" },
+  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {

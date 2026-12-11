@@ -46,13 +46,16 @@ export default function Datenschutz() {
         .
       </p>
 
-      <h2>3. Schutz vor Missbrauch (Vercel Firewall, Bot Protection, BotID)</h2>
+      <h2>3. Schutz vor Missbrauch (Vercel Firewall, Bot Protection, BotID, Anfrage-Limit)</h2>
       <p>
         Um die Seite und die KI-Funktionen vor automatisierten Zugriffen (Bots) und Überlastung zu
         schützen, prüft Vercel Anfragen anhand technischer Merkmale des Browsers und der Verbindung
         und begrenzt die Anzahl der Anfragen pro IP-Adresse. Dabei werden keine Cookies zu
-        Werbe- oder Analysezwecken gesetzt. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO
-        (berechtigtes Interesse an der Sicherheit des Angebots).
+        Werbe- oder Analysezwecken gesetzt. Zusätzlich zählen wir, wie viele KI-Anfragen pro Minute und
+        pro Tag von einem Anschluss kommen. Dafür speichern wir in der Datenbank von Upstash (siehe
+        Abschnitt 8) nur einen täglich wechselnden, nicht umkehrbaren Hash der IP-Adresse samt Zähler;
+        diese Einträge werden nach spätestens 24 Stunden automatisch gelöscht. Rechtsgrundlage ist Art. 6
+        Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Sicherheit des Angebots).
       </p>
 
       <h2>4. KI-Chat und Zusammenfassungen (Google Gemini)</h2>

@@ -16,6 +16,7 @@ const STALL_MS = 40_000;
 /** Fehler vom Server (Code) in einen verständlichen Text übersetzen. */
 function errorText(message: string | undefined, t: T) {
   if (message === "quota") return t("errQuota");
+  if (message === "slow") return t("errSlow");
   if (message === "overloaded") return t("errOverloaded");
   if (!message || message === "error" || message.startsWith("{") || message.length > 200) return t("errGeneric");
   return `${t("errGeneric")} (${message})`;
@@ -118,7 +119,7 @@ export default function Chat({
 
   // Fehler → nach kurzer Pause einmal still neu versuchen (außer das Kontingent ist leer).
   useEffect(() => {
-    if (status !== "error" || error?.message === "quota" || autoRetried) return;
+    if (status !== "error" || error?.message === "quota" || error?.message === "slow" || autoRetried) return;
     const timer = setTimeout(autoRetry, 2000);
     return () => clearTimeout(timer);
   }, [status, error, autoRetried]);
@@ -266,7 +267,7 @@ export default function Chat({
             </div>
           </div>
         )}
-        {(error || stalled) && !busy && !(status === "error" && !autoRetried && error?.message !== "quota") && (
+        {(error || stalled) && !busy && !(status === "error" && !autoRetried && error?.message !== "quota" && error?.message !== "slow") && (
           <div className="float-in flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-red-950/70 px-4 py-2.5 text-sm text-red-100 ring-1 ring-red-500/50 backdrop-blur">
             <span>{stalled ? t("errOverloaded") : errorText(error?.message, t)}</span>
             <button

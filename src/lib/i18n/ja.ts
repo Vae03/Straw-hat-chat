@@ -74,6 +74,7 @@ export const ja: Dict = {
   thinking: "海図を確認中 …",
   errOverloaded: "🌀 Google Geminiが混み合っていて、回答が途中で止まりました。",
   errQuota: "⏳ 無料枠が一時的に上限に達しました – 数分後にまた使えます。",
+  errSlow: "🐌 落ち着いて、海賊さん!短時間に質問が多すぎます。少し待ってからもう一度お試しください。",
   errGeneric: "🌀 大海原で嵐 – 何かがうまくいきませんでした。",
   retry: "🔄 もう一度",
   retrying: "再試行中 …",

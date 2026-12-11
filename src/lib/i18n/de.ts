@@ -80,6 +80,7 @@ export const de = {
   thinking: "Checke die Seekarte …",
   errOverloaded: "🌀 Google Gemini ist gerade überlastet, die Antwort ist abgebrochen.",
   errQuota: "⏳ Das Gratis-Kontingent ist gerade aufgebraucht – in ein paar Minuten klappt es wieder.",
+  errSlow: "🐌 Langsam, Pirat! Du hast gerade sehr viele Fragen gestellt – warte kurz und versuch es dann nochmal.",
   errGeneric: "🌀 Sturm auf hoher See – da ist etwas schiefgelaufen.",
   retry: "🔄 Nochmal versuchen",
   retrying: "Neuer Versuch …",

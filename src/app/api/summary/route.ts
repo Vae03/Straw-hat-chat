@@ -1,4 +1,5 @@
 import { rejectBots } from "@/lib/bot";
+import { SUMMARY_LIMIT, rateLimit } from "@/lib/ratelimit";
 import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
 import { badRequest, LANG_NAMES, readJson, summarySchema } from "@/lib/validate";
@@ -23,6 +24,8 @@ function sample(nums: number[], max: number) {
 export async function POST(req: Request) {
   const blocked = await rejectBots();
   if (blocked) return blocked;
+  const limited = await rateLimit(req, SUMMARY_LIMIT);
+  if (limited) return limited;
 
   const json = await readJson(req);
   if (json instanceof Response) return json;

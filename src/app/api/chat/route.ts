@@ -1,4 +1,5 @@
 import { rejectBots } from "@/lib/bot";
+import { CHAT_LIMIT, rateLimit } from "@/lib/ratelimit";
 import { badRequest, chatSchema, LANG_NAMES, readJson, sanitizeMessages } from "@/lib/validate";
 import { google } from "@ai-sdk/google";
 import {
@@ -184,6 +185,8 @@ ${TONE}
 export async function POST(req: Request) {
   const blocked = await rejectBots();
   if (blocked) return blocked;
+  const limited = await rateLimit(req, CHAT_LIMIT);
+  if (limited) return limited;
 
   const json = await readJson(req);
   if (json instanceof Response) return json;

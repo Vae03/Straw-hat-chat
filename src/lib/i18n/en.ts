@@ -74,6 +74,7 @@ export const en: Dict = {
   thinking: "Checking the sea chart …",
   errOverloaded: "🌀 Google Gemini is overloaded right now, the answer was cut off.",
   errQuota: "⏳ The free quota is used up right now – it'll work again in a few minutes.",
+  errSlow: "🐌 Easy there, pirate! You've sent a lot of questions just now – wait a moment and try again.",
   errGeneric: "🌀 Storm on the high seas – something went wrong.",
   retry: "🔄 Try again",
   retrying: "Trying again …",

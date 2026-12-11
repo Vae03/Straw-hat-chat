@@ -74,6 +74,7 @@ export const es: Dict = {
   thinking: "Revisando la carta náutica …",
   errOverloaded: "🌀 Google Gemini está saturado ahora mismo, la respuesta se cortó.",
   errQuota: "⏳ La cuota gratuita está agotada ahora mismo – en unos minutos volverá a funcionar.",
+  errSlow: "🐌 ¡Despacio, pirata! Has enviado muchas preguntas seguidas: espera un momento y vuelve a intentarlo.",
   errGeneric: "🌀 Tormenta en alta mar – algo salió mal.",
   retry: "🔄 Reintentar",
   retrying: "Reintentando …",

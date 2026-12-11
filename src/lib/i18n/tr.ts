@@ -74,6 +74,7 @@ export const tr: Dict = {
   thinking: "Deniz haritasını kontrol ediyorum …",
   errOverloaded: "🌀 Google Gemini şu an aşırı yoğun, yanıt yarıda kesildi.",
   errQuota: "⏳ Ücretsiz kota şu an doldu – birkaç dakika içinde tekrar çalışır.",
+  errSlow: "🐌 Yavaş ol korsan! Az önce çok fazla soru gönderdin – biraz bekleyip tekrar dene.",
   errGeneric: "🌀 Açık denizde fırtına – bir şeyler ters gitti.",
   retry: "🔄 Tekrar dene",
   retrying: "Tekrar deneniyor …",

@@ -44,6 +44,7 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
   const visits = clippedVisits(island, medium, limit);
   const current = isCurrent(island, medium, limit);
   const noAnswer = t("summaryNoAnswer");
+  const slow = t("errSlow");
   const key = `${islandId}|${medium}|${limit}|${length}|${lang}`;
 
   const cached = clientCache.get(key);
@@ -83,11 +84,11 @@ export default function IslandPanel({ islandId, medium, limit, onClose }: Props)
         }
       } catch (e) {
         if (!ctrl.signal.aborted)
-          update({ done: true, error: (e instanceof Error && e.message) || noAnswer });
+          update({ done: true, error: e instanceof Error && e.message === "slow" ? slow : (e instanceof Error && e.message) || noAnswer });
       }
     })();
     return () => ctrl.abort();
-  }, [key, islandId, medium, limit, length, lang, noAnswer]);
+  }, [key, islandId, medium, limit, length, lang, noAnswer, slow]);
 
   return (
     <aside className="panel float-in flex min-h-[45dvh] flex-1 flex-col overflow-hidden rounded-2xl md:min-h-0 md:max-h-none md:w-[400px] md:flex-none">
